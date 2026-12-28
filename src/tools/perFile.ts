@@ -1,4 +1,4 @@
-// 逐文件工具的共用定义与调用（v0.7.1 第 14 项从 App.tsx 抽出）：工具页批量队列与文档界面“转换”右栏共用同一套参数和命令。
+// 逐文件工具的共用定义与调用：工具页批量队列与文档界面“转换”右栏共用同一套参数和命令。
 import { invoke } from "@tauri-apps/api/core";
 import type { ToolId } from "../product";
 import { normalizeNotices, type QualityNoticeItem } from "../components/QualityNotice";

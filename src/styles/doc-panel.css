@@ -1,4 +1,4 @@
-/* v0.7.1 文档界面右栏：转换模式直接设置并开始（第 14 项）、阅读模式搜索结果列表（第 13 项）。只用 --db-* 变量。 */
+/* 文档界面右栏：转换模式直接设置并开始、阅读模式搜索结果列表。只用 --db-* 变量。 */
 .docbox-app .db-icon.rot-90 { transform: rotate(90deg); }
 .docbox-app .convert-detail { display: flex; flex-direction: column; }
 .docbox-app .convert-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px -4px; padding: 3px 6px 3px 2px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); cursor: pointer; }

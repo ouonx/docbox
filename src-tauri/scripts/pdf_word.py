@@ -1,4 +1,4 @@
-"""自研 PDF → Word（v0.7 P0-2）。
+"""自研 PDF → Word。
 
 只用宽松许可库：pdfplumber / pdfminer.six（MIT）提取文字、坐标、字体、表格线；
 pypdfium2（Apache-2.0 / BSD-3）读取字重与描边模式（识别“伪粗体”）并取出图片对象；

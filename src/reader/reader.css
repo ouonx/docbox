@@ -1,7 +1,7 @@
-/* v0.7 阅读器、页面管理（P1）与标注（P2），“墨黑”主题（§8.4）。
+/* 阅读器、页面管理与标注，“墨黑”主题。
    全部限定在 .docbox-app 下；PDF.js 自带样式（pdf_viewer.css）不改，PDF 页面保持原色。 */
 
-/* P2 用到的颜色都映射到 --db-*；组件里不写死颜色 */
+/* 标注用到的颜色都映射到 --db-*；组件里不写死颜色 */
 .docbox-app {
   --p2-accent: var(--db-acc);
   --p2-accent-soft: var(--db-acc-soft);
@@ -142,7 +142,7 @@
 .docbox-app .pm-dock { margin-top: 14px; }
 @media (max-width: 900px) { .docbox-app .pm-advanced > div { grid-template-columns: 1fr; } .docbox-app .pm-right { margin-left: 0; } }
 
-/* P2 标注工具栏、叠加层与签名 */
+/* 标注工具栏、叠加层与签名 */
 .docbox-app .dbx-annot-bar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-height: 40px; padding: 5px 10px; border-bottom: 1px solid var(--db-line); background: var(--db-side); color: var(--db-mute); }
 .docbox-app .dbx-annot-tool { height: 28px; display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; border: 0; border-radius: var(--db-rs); background: transparent; color: inherit; font-size: var(--db-fs-small); }
 .docbox-app .dbx-annot-tool:hover { background: var(--db-float); color: var(--db-ink); }

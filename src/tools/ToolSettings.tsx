@@ -1,4 +1,4 @@
-// 各工具的设置栏（v0.7.1 第 14 项从 App.tsx 抽出）：工具页右侧“转换设置”和文档界面“转换”右栏共用。
+// 各工具的设置栏：工具页右侧“转换设置”和文档界面“转换”右栏共用。
 import type { ReactNode } from "react";
 import { TOOLS, type ToolId } from "../product";
 import { Icon } from "../icons/Icon";

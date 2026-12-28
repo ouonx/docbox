@@ -1,4 +1,4 @@
-"""v0.7 P2：写入标准 PDF 注释（pikepdf，MPL-2.0；外观流文字用 reportlab，BSD）。
+"""写入标准 PDF 注释（pikepdf，MPL-2.0；外观流文字用 reportlab，BSD）。
 
 清单 JSON（前端阅读器标注层生成，坐标为 PDF 用户空间，即 PDF.js convertToPdfPoint 的结果）：
 {"author": "作者", "annotations": [

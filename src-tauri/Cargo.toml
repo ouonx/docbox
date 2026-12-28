@@ -28,14 +28,14 @@ tauri-plugin-shell = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["time"] }
-# v0.7 P1：已运行时双击 PDF 交给现有窗口（MIT/Apache-2.0）
+# 已运行时双击 PDF 交给现有窗口（MIT/Apache-2.0）
 tauri-plugin-single-instance = "2"
 
 [target.'cfg(windows)'.dependencies]
 # WebView2 PrintToPdf（HTML/Markdown/TXT 及内置回退转 PDF）；版本与 tauri/wry 使用的一致
 webview2-com = "0.38"
 windows-core = "0.61"
-# v0.7 P1：“设为默认 PDF 打开程序”的 HKCU 注册（MIT）
+# “设为默认 PDF 打开程序”的 HKCU 注册（MIT）
 winreg = "0.55"
 # v0.7.1 自定义标题栏：Win+Z 显示贴靠布局（与 tauri/wry 共用的 windows 0.61，MIT/Apache-2.0）
 windows = { version = "0.61", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }

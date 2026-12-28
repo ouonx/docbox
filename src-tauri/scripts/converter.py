@@ -236,7 +236,7 @@ def _font_path() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# 转成 PDF（v0.7 P0-3）：Office/CSV 走引擎链，文本/HTML/内置回退输出 HTML 交给 WebView2 PrintToPdf（由 Rust 完成打印）。
+# 转成 PDF：Office/CSV 走引擎链，文本/HTML/内置回退输出 HTML 交给 WebView2 PrintToPdf（由 Rust 完成打印）。
 # ---------------------------------------------------------------------------
 QUALITY_NOTICES = {
     "simple-docx": ("简易版式", "warning"),
@@ -438,7 +438,7 @@ def organize_pdf(source: Path, destination: Path, pages: str | None, rotate: int
 
 
 def compose_pdf(spec_path: Path, destination: Path, passwords: list[str]) -> dict[str, object]:
-    """按页面管理的操作清单生成 PDF（v0.7 P1）。
+    """按页面管理的操作清单生成 PDF。
 
     清单 JSON：{"sources": [路径, ...], "items": [{"source": 序号, "page": 从 0 起的页号, "rotate": 0/90/180/270}
     或 {"blank": true, "width": 点, "height": 点}]}。rotate 在原页面旋转基础上叠加。
@@ -724,7 +724,7 @@ def _draw_aligned(canvas, x: float, y: float, align: str, text: str) -> None:
 
 
 def stamp_pdf(source: Path, destination: Path, options: dict, password: str | None) -> dict[str, object]:
-    """水印、页码、页眉页脚（v0.7 P2）。options 字段见 src/stamp/stampOptions.ts；坐标按页面显示方向（已处理 /Rotate 与裁剪框）。"""
+    """水印、页码、页眉页脚。options 字段见 src/stamp/stampOptions.ts；坐标按页面显示方向（已处理 /Rotate 与裁剪框）。"""
     from reportlab.lib.utils import ImageReader
     from reportlab.pdfgen.canvas import Canvas
 
@@ -1098,9 +1098,9 @@ def ocr_to_output(source: Path, destination: Path, output_format: str, password:
 
 
 # ---------------------------------------------------------------------------
-# PDF → Word 区块（v0.7 P0-2）：自研引擎 pdf_word.py（pdfplumber + pypdfium2 + python-docx），
+# PDF → Word 区块：自研引擎 pdf_word.py（pdfplumber + pypdfium2 + python-docx），
 # 已移除 pdf2docx / PyMuPDF（AGPL）。扫描页逐页交给现有 OCR。
-# 返回值里的 notices 由 P0-3 的统一“质量提示”组件显示（notice() 生成 {code, label, level, text}）。
+# 返回值里的 notices 由统一的“质量提示”组件显示（notice() 生成 {code, label, level, text}）。
 # ---------------------------------------------------------------------------
 PDF_WORD_NOTICE = "版式还原为近似结果，多栏/复杂定位可能偏差。"
 
@@ -1358,7 +1358,7 @@ def build_parser() -> argparse.ArgumentParser:
     stamp.add_argument("--watermark-opacity", type=float, default=0.18)
     stamp.add_argument("--watermark-angle", type=float, default=-35)
     stamp.add_argument("--page-numbers", action="store_true")
-    stamp.add_argument("--options", help="JSON 选项（v0.7 P2）；给出时忽略旧的水印/页码参数")
+    stamp.add_argument("--options", help="JSON 选项；给出时忽略旧的水印/页码参数")
     stamp.add_argument("--password")
     text = subparsers.add_parser("pdf-to-text")
     text.add_argument("--source", required=True)

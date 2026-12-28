@@ -1,4 +1,4 @@
-// 批量队列的加密文件密码（v0.7.1 §13 第 6 项）：输入一次密码，可选“对本批所有加密文件使用此密码”。
+// 批量队列的加密文件密码：输入一次密码，可选“对本批所有加密文件使用此密码”。
 // 密码只保存在内存中的任务对象里（App 写本机存储时已去掉 password 字段），不写日志、不进历史。
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { openLocalPdf } from "../reader/pdfjs";

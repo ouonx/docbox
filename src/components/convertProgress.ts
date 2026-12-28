@@ -1,4 +1,4 @@
-// 转换任务的阶段 / 页进度事件与取消（v0.7.1 §13 第 1、5 项）。
+// 转换任务的阶段 / 页进度事件与取消。
 // 后端：调用转换命令时传 `jobId`（字符串），运行期间收到 Tauri 事件 `convert-progress`；
 // 取消调用 `cancel_conversion`，被取消的命令以错误字符串 "CANCELLED" 结束（不完整输出已删除）。
 // 支持 jobId 的命令：files_to_pdf、pdf_to_word、ocr_document、pdf_to_excel、pdf_to_ppt、pdf_to_images、

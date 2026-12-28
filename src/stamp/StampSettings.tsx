@@ -1,4 +1,4 @@
-// v0.7 P2 水印与页码精进：选项、实时预览（PDF.js 渲染真实页面 + 与转换器同一套公式的 SVG 叠加）、模板。
+// 水印与页码：选项、实时预览（PDF.js 渲染真实页面 + 与转换器同一套公式的 SVG 叠加）、模板。
 // 字段与 src-tauri/scripts/converter.py 的 stamp_pdf(options) 一一对应。
 import { useEffect, useMemo, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";

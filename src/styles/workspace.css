@@ -1,4 +1,4 @@
-/* 工具工作区：队列 + 设置面板 + 运行栏；水印与页码（P2）设置 */
+/* 工具工作区：队列 + 设置面板 + 运行栏；水印与页码设置 */
 .docbox-app .workspace-page { max-width: 1280px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
 .docbox-app .workspace-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .docbox-app .workspace-head .tool-icon { width: 34px; height: 34px; }
@@ -33,7 +33,7 @@
 
 
 
-/* 水印与页码（P2）：左侧设置、右侧实时预览 */
+/* 水印与页码：左侧设置、右侧实时预览 */
 .docbox-app .workspace-grid.stamp-workspace { grid-template-columns: 1fr; }
 .docbox-app .stamp-workspace .queue-panel { min-height: 0; }
 .docbox-app .stamp-workspace .settings-panel { position: static; }
@@ -137,7 +137,7 @@
   .docbox-app .q-row { grid-template-columns: minmax(0, 1fr) 40px 120px 110px; padding: 0 10px; gap: 8px; }
 }
 
-/* v0.7.1 #9：水印页码预览翻页（滑动条标出添加 / 跳过的页） */
+/* 水印页码预览翻页（滑动条标出添加 / 跳过的页） */
 .docbox-app .stamp-skip-note { margin-top: 10px; padding: 6px 10px; border-radius: var(--db-rs); background: var(--db-warn-soft); color: var(--db-warn); font-size: var(--db-fs-small); text-align: center; }
 .docbox-app .stamp-pager { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
 .docbox-app .stamp-pager-step { flex: none; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: transparent; color: var(--db-mute); }

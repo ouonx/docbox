@@ -1,4 +1,4 @@
-// 转换引擎检测结果与选择逻辑（v0.7 P0-3）。
+// 转换引擎检测结果与选择逻辑。
 // 与 src-tauri/scripts/office_engines.py 的 engine_chain 保持一致：前端用它在选择文件时提前提示，真正转换仍以后端为准。
 
 export type EngineCategory = "documents" | "spreadsheets" | "presentations";

@@ -274,7 +274,7 @@ async fn converter_output(app: &tauri::AppHandle, args: Vec<String>, job: Option
 }
 
 // ---------------------------------------------------------------------------
-// 任务进度与取消（v0.7.1 §13 第 1、5 项）
+// 任务进度与取消
 //
 // 前端调用转换命令时可带 `jobId`（字符串）。运行期间后端发出 Tauri 事件 `convert-progress`，载荷：
 //   { jobId: string,            // 调用时传入的 jobId
@@ -483,7 +483,7 @@ async fn compress_pdf(app: tauri::AppHandle, source: String, destination: String
     Ok(report)
 }
 
-/// 水印、页码、页眉页脚（v0.7 P2）：选项对象原样以 JSON 传给转换器 `stamp-pdf --options`。
+/// 水印、页码、页眉页脚：选项对象原样以 JSON 传给转换器 `stamp-pdf --options`。
 #[tauri::command]
 async fn stamp_pdf(app: tauri::AppHandle, source: String, destination: String, options: serde_json::Value, password: Option<String>, job_id: Option<String>) -> Result<serde_json::Value, String> {
     let mut args = vec!["stamp-pdf".into(), "--source".into(), source, "--destination".into(), destination.clone(), "--options".into(), options.to_string()];
@@ -491,7 +491,7 @@ async fn stamp_pdf(app: tauri::AppHandle, source: String, destination: String, o
     run_job(&app, args, destination, job_id).await
 }
 
-/// 标注保存（v0.7 P2）：注释清单写入临时 JSON（含签名图片 data URL，不含密码），由转换器 `annotate-pdf` 写成标准 PDF 注释。
+/// 标注保存：注释清单写入临时 JSON（含签名图片 data URL，不含密码），由转换器 `annotate-pdf` 写成标准 PDF 注释。
 #[tauri::command]
 async fn annotate_pdf(app: tauri::AppHandle, source: String, destination: String, author: String, annotations: Vec<serde_json::Value>, password: Option<String>) -> Result<serde_json::Value, String> {
     if annotations.is_empty() { return Err("没有要保存的标注".into()); }
@@ -507,7 +507,7 @@ async fn annotate_pdf(app: tauri::AppHandle, source: String, destination: String
     result
 }
 
-/// 轻量编辑（v0.7 P3）：读取一页的文字行、图片与文档元数据（坐标为 PDF 用户空间）。
+/// 轻量编辑：读取一页的文字行、图片与文档元数据（坐标为 PDF 用户空间）。
 #[tauri::command]
 async fn edit_pdf_inspect(app: tauri::AppHandle, source: String, page: u32, password: Option<String>) -> Result<serde_json::Value, String> {
     let mut args = vec!["edit-inspect".into(), "--source".into(), source, "--page".into(), page.to_string()];
@@ -521,7 +521,7 @@ async fn edit_pdf_fonts(app: tauri::AppHandle) -> Result<serde_json::Value, Stri
     Ok(last_json_line(&converter_output(&app, vec!["edit-fonts".into()], None).await?))
 }
 
-/// 轻量编辑（v0.7 P3）：操作清单写入临时 JSON（含图片 data URL，不含密码），转换器从原文件开始重放整份清单。
+/// 轻量编辑：操作清单写入临时 JSON（含图片 data URL，不含密码），转换器从原文件开始重放整份清单。
 /// destination 为空时输出到编辑预览目录（每个原文件一个固定的预览文件，覆盖上一次预览）。
 #[tauri::command]
 async fn edit_pdf_apply(app: tauri::AppHandle, source: String, destination: Option<String>, ops: Vec<serde_json::Value>, password: Option<String>) -> Result<serde_json::Value, String> {

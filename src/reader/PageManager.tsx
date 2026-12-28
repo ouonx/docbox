@@ -1,4 +1,4 @@
-// v0.7 P1 可视化页面管理：缩略图网格。前端只维护“页清单”，保存时一次交给后端 compose_pdf（pypdf）生成。
+// 可视化页面管理：缩略图网格。前端只维护“页清单”，保存时一次交给后端 compose_pdf（pypdf）生成。
 import { Icon } from "../icons/Icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";

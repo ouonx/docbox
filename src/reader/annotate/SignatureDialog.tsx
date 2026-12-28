@@ -1,4 +1,4 @@
-// v0.7 P2 签名：手写 / 导入图片 / 输入文字生成。签名库存放在应用数据目录 signatures\（PNG + index.json），由 Rust 命令读写。
+// 签名：手写 / 导入图片 / 输入文字生成。签名库存放在应用数据目录 signatures\（PNG + index.json），由 Rust 命令读写。
 import { useEffect, useRef, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";

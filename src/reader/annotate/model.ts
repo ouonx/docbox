@@ -1,4 +1,4 @@
-// v0.7 P2 标注：数据模型。所有坐标均为 PDF 用户空间（PDF.js convertToPdfPoint 的结果），与缩放、旋转无关；
+// 标注：数据模型。所有坐标均为 PDF 用户空间（PDF.js convertToPdfPoint 的结果），与缩放、旋转无关；
 // 保存时原样交给转换器 annotate-pdf（见 src-tauri/scripts/pdf_annotate.py 的清单格式）。
 
 export type Tool = "select" | "highlight" | "underline" | "strikeout" | "freetext" | "note" | "ink" | "square" | "arrow" | "stamp" | "signature";

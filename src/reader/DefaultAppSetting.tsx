@@ -57,7 +57,7 @@ export function DefaultAppSetting({ available }: { available: boolean }) {
   );
 }
 
-/** v0.7.1 #8：Windows 11“默认应用”里的三步示意图（示意，不是系统截图）。 */
+/** Windows 11“默认应用”里的三步示意图（示意，不是系统截图）。 */
 function DefaultAppGuide() {
   return (
     <ol className="default-app-steps">

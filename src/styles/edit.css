@@ -1,4 +1,4 @@
-/* 文档外壳“编辑”模式（v0.7 P3；v0.7.4 并入标注、改为连续滚动视图）。只用 --db-* 变量，限定在 .docbox-app 下。 */
+/* 文档外壳“编辑”模式（含标注，连续滚动视图）。只用 --db-* 变量，限定在 .docbox-app 下。 */
 
 /* 模式按钮行右侧的编辑工具 */
 .docbox-app .dbx-edit-bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; color: var(--db-mute); white-space: nowrap; }

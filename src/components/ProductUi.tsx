@@ -65,7 +65,7 @@ export function HomeToolBoard({ engineStatus, presentationReady, onSelect }: { e
   );
 }
 
-/** 首页“转换引擎”卡片：保留 P0-3 的引擎状态与“PPT 需要 Office/WPS”提示。 */
+/** 首页“转换引擎”卡片：保留引擎状态与“PPT 需要 Office/WPS”提示。 */
 export function EngineCard({ engineStatus, engineError, detecting, presentationReady, onRedetect, onOpenSettings, onAbout }: { engineStatus: EngineStatus | null | undefined; engineError?: string | null; detecting: boolean; presentationReady: boolean; onRedetect: () => void; onOpenSettings: () => void; onAbout: () => void }) {
   const has = (...ids: string[]) => ids.some((id) => engineStatus?.engines[id]?.available);
   const state = (ok: boolean, okText = "已安装", missing = "未检测到") => engineStatus === undefined ? { text: "检测中", tone: "pending" } : engineStatus === null ? { text: "未知", tone: "missing" } : ok ? { text: okText, tone: "ok" } : { text: missing, tone: "missing" };
@@ -308,10 +308,10 @@ type SettingsContentProps = {
   onAutoOpenResultChange: (value: boolean) => void;
   onShowWelcome: () => void;
   onClearHistory: () => void;
-  /** v0.7.1 #11：关闭后不再记录转换历史（已有记录保留，可手动清空） */
+  /** 关闭后不再记录转换历史（已有记录保留，可手动清空） */
   keepHistory: boolean;
   onKeepHistoryChange: (value: boolean) => void;
-  /** v0.7.1 #10：界面字号 */
+  /** 界面字号 */
   uiSize: UiSize;
   onUiSizeChange: (value: UiSize) => void;
   /** v0.7.6：界面中文字体 */

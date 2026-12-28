@@ -1,4 +1,4 @@
-// 文档外壳“转换”模式右栏（v0.7.1 第 14 项）：选一个工具 → 直接在右栏改设置 → “开始”转换当前文档，进度与结果显示在右栏。
+// 文档外壳“转换”模式右栏：选一个工具 → 直接在右栏改设置 → “开始”转换当前文档，进度与结果显示在右栏。
 // 设置栏与工具页共用 tools/ToolSettings，调用与工具页共用 tools/perFile.runPerFileTool；仍保留“交给工具页”入口。
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";

@@ -1,4 +1,4 @@
-"""Office / WPS / LibreOffice 转换引擎链（v0.7 P0-3）。
+"""Office / WPS / LibreOffice 转换引擎链。
 
 - 引擎检测：读注册表 ProgID → CLSID → LocalServer32，确认可执行文件存在；LibreOffice 按路径查找。
 - 调用：每次 COM 转换都在独立子进程（本程序的 `com-worker` 子命令）中执行，父进程负责超时与进程清理：

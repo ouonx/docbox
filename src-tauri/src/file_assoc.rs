@@ -1,4 +1,4 @@
-//! v0.7 P1：“设为默认 PDF 打开程序”（默认关闭）。
+//! “设为默认 PDF 打开程序”（默认关闭）。
 //!
 //! 只写当前用户（HKCU）下的注册项，不需要管理员权限：
 //! - `Software\Classes\DocBox.PDF`：ProgID，打开命令为 `"<DocBox.exe>" "%1"`；

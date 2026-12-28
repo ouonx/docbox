@@ -1,4 +1,4 @@
-"""扫描页倾斜校正（v0.7.1 §13 第 16 项）：OCR 前检测文字行角度并旋转摆正。
+"""扫描页倾斜校正：OCR 前检测文字行角度并旋转摆正。
 
 只用 opencv-python-headless 也有的函数：threshold、dilate、findContours、minAreaRect、
 getRotationMatrix2D、warpAffine。思路：缩小 → Otsu 二值化 → 横向膨胀把字连成“行块” →

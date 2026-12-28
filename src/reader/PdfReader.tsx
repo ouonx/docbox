@@ -1,4 +1,4 @@
-// v0.7 P1 阅读器：基于 PDF.js 的 PDFViewer 组件（连续滚动、按需渲染可见页、文字层、搜索高亮）。
+// 阅读器：基于 PDF.js 的 PDFViewer 组件（连续滚动、按需渲染可见页、文字层、搜索高亮）。
 // v0.7.4：也是“编辑”模式的宿主——“改内容”（useContentEditor）与“标注”（useAnnotator）两组工具共用这个视图，
 // 统一撤销/重做、一次另存为；抓手平移与以鼠标为中心的缩放见 usePanZoom。
 import { Icon } from "../icons/Icon";
@@ -61,7 +61,7 @@ type Props = {
   onOpenInReader?: (path: string) => void;
   /** 编辑模式另存为成功后（外壳打开结果文件、记入历史）。 */
   onSaved?: (destination: string, notices: QualityNoticeItem[]) => void;
-  /** 文档外壳（§8.4 UI-2）：由外壳的模式按钮行控制；不传时为精简阅读器。 */
+  /** 文档外壳：由外壳的模式按钮行控制；不传时为精简阅读器。 */
   mode?: ReaderMode;
   /** 转换模式右栏内容（由外壳提供）；传函数时可拿到当前文档的打开密码。 */
   aside?: ReactNode | ((context: { password: string | null }) => ReactNode);
@@ -71,7 +71,7 @@ type Props = {
   onBackToRead?: () => void;
   /** 状态栏所需信息。 */
   onStatus?: (status: ReaderStatus) => void;
-  /** 外壳模式按钮行右侧的工具位（设计稿：阅读工具、编辑工具与模式按钮同一行）。 */
+  /** 外壳模式按钮行右侧的工具位（阅读工具、编辑工具与模式按钮同一行）。 */
   toolbarHost?: HTMLElement | null;
 };
 export type ReaderMode = "read" | "edit" | "convert";

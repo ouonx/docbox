@@ -454,7 +454,7 @@ export default function App() {
     }
   }, [jobs]);
 
-  /** “输入密码”：验证通过后记下密码（只在内存）并读出页数；可选对本批其他加密文件使用同一密码（§13 第 6 项）。 */
+  /** “输入密码”：验证通过后记下密码（只在内存）并读出页数；可选对本批其他加密文件使用同一密码。 */
   async function unlockJob(job: Job) {
     const toolId = activeToolIdRef.current;
     let incorrect = false;
@@ -542,7 +542,7 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [toast]);
 
-  // 后端阶段 / 页进度（convert-progress 事件，§13 第 1、5 项）
+  // 后端阶段 / 页进度（convert-progress 事件）
   useEffect(() => {
     if (!IS_TAURI) return;
     let disposed = false;

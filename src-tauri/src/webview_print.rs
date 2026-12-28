@@ -1,4 +1,4 @@
-//! HTML → PDF：用隐藏的 WebView2 窗口调用 ICoreWebView2_7::PrintToPdf（v0.7 P0-3）。
+//! HTML → PDF：用隐藏的 WebView2 窗口调用 ICoreWebView2_7::PrintToPdf。
 //!
 //! - 窗口不可见、不在任务栏，标签以 `print-` 开头，不在任何 capability 中，因此页面无法调用应用命令。
 //! - 导航前通过 ICoreWebView2Settings 关闭脚本：用户 HTML 中的脚本不会执行。

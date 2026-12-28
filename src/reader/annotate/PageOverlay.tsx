@@ -1,4 +1,4 @@
-// v0.7 P2 标注：单页叠加层。用 React portal 挂到 PDF.js 的页面 div 里，按当前视口（缩放、旋转）把 PDF 坐标画成 SVG/HTML。
+// 标注：单页叠加层。用 React portal 挂到 PDF.js 的页面 div 里，按当前视口（缩放、旋转）把 PDF 坐标画成 SVG/HTML。
 import { useRef, useState } from "react";
 import type { Annot, SignatureAnnot, Tool, Viewport } from "./model";
 import { annotViewBox, moveAnnot, newId, normRect, rectToView, viewToRect } from "./model";

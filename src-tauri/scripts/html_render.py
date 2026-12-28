@@ -1,4 +1,4 @@
-"""把文本类与内置回退格式渲染为 HTML，交给 WebView2 PrintToPdf 打印（v0.7 P0-3）。
+"""把文本类与内置回退格式渲染为 HTML，交给 WebView2 PrintToPdf 打印。
 
 - Markdown：markdown-it-py（MIT），支持标题、列表、表格、代码块、删除线、本地图片。
 - TXT：保留换行与空白，自动折行。

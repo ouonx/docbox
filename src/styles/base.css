@@ -85,7 +85,7 @@ body { background: #262624; }
 .docbox-app .status-failed, .docbox-app .status-cancelled { background: var(--db-bad-soft); color: var(--db-bad); }
 .docbox-app .status-skipped { background: var(--db-float); color: var(--db-faint); }
 
-/* 质量提示（P0-3）：只换颜色，label/level 不变 */
+/* 质量提示：只换颜色，label/level 不变 */
 .docbox-app .quality-notices { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .docbox-app .quality-notices.compact { flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
 .docbox-app .quality-notice { display: flex; align-items: flex-start; gap: 8px; padding: 6px 9px; border-radius: var(--db-rs); background: var(--db-float); color: var(--db-mute); font-size: var(--db-fs-small); line-height: 1.5; white-space: normal; }

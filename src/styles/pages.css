@@ -191,7 +191,7 @@
   .docbox-app .history-notice, .docbox-app .history-tool { display: none; }
 }
 
-/* v0.7.1 #8：默认 PDF 打开程序的设置步骤示意 */
+/* 默认 PDF 打开程序的设置步骤示意 */
 .docbox-app .default-app-guide { margin-top: 10px; border-top: 1px solid var(--db-line); padding-top: 10px; }
 .docbox-app .default-app-guide > summary { color: var(--db-acc-ink); font-size: var(--db-fs-small); cursor: pointer; }
 .docbox-app .default-app-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }

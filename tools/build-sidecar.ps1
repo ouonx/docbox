@@ -37,7 +37,7 @@ $excludedModules = @(
     "PyQt5",
     "PyQt6",
     "PySide6",
-    # v0.7 P0-2：PDF → Word 改为自研，确保 AGPL 的 PyMuPDF 及 pdf2docx 即使装在构建环境里也不会被打包
+    # PDF → Word 改为自研，确保 AGPL 的 PyMuPDF 及 pdf2docx 即使装在构建环境里也不会被打包
     "fitz",
     "pymupdf",
     "pdf2docx"

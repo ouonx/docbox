@@ -1,4 +1,4 @@
-"""v0.7 P3：轻量编辑与元数据。
+"""轻量编辑与元数据。
 
 只用 pikepdf（MPL-2.0）、fontTools（MIT）、pdfminer.six（MIT，仅用其 CMap 解析与编码表）、Pillow。
 

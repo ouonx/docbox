@@ -1,6 +1,6 @@
 /*
  * DocBox "墨黑" design tokens.
- * Not imported yet. UI-1 imports this once and replaces hard-coded colours with these variables.
+ * Imported once in App.tsx; use these variables instead of hard-coded colours.
  * Every token is scoped under .docbox-app so PDF.js global CSS is never touched.
  */
 .docbox-app {
@@ -29,7 +29,7 @@
 
   /* status: results only, never decoration */
   --db-ok: #6cc46f;   --db-ok-soft: #1f3321;
-  --db-warn: #f0a13a; --db-warn-soft: #46310f;   /* quality notices (§2) */
+  --db-warn: #f0a13a; --db-warn-soft: #46310f;   /* quality notices */
   --db-bad: #f07b7b;  --db-bad-soft: #3f2121;
   --db-hl: #ffd75e;                              /* search hit, highlight */
   --db-close: #c42b1c;                           /* title bar close button hover (Windows 11) */
@@ -52,7 +52,7 @@
   --db-control: 30px;    /* buttons, inputs */
   --db-status-h: 28px;
   --db-gutter: 18px;     /* content left/right padding */
-  --db-titlebar-h: 38px; /* custom title bar (v0.7.1 #20) */
+  --db-titlebar-h: 38px; /* custom title bar (v0.7.1) */
 
   /* radius */
   --db-r: 8px;           /* panels, cards */
@@ -72,7 +72,7 @@
 }
 
 /*
- * 界面字号（v0.7.1 #10）：设置 → 字号与字体 → 小 / 标准 / 大。
+ * 界面字号：设置 → 字号与字体 → 小 / 标准 / 大。
  * 只改 --db-* 变量，文字、行高、控件与侧栏宽度一起缩放；PDF 页面不受影响。
  */
 .docbox-app.db-size-small {

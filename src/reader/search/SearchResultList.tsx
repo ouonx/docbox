@@ -1,4 +1,4 @@
-// v0.7.1 第 13 项：阅读模式右栏的搜索结果列表（页码 + 前后文，命中词高亮；点击跳转）。
+// 阅读模式右栏的搜索结果列表（页码 + 前后文，命中词高亮；点击跳转）。
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { SearchResults } from "./useSearchResults";
 import "../../styles/doc-panel.css";

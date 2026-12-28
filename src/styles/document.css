@@ -1,4 +1,4 @@
-/* 文档外壳：标签页 + 模式按钮行 + 左缩略图 + 右属性面板 + 状态栏（§8.4 UI-2） */
+/* 文档外壳：标签页 + 模式按钮行 + 左缩略图 + 右属性面板 + 状态栏 */
 .docbox-app .doc-shell { height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--db-canvas); }
 
 
@@ -47,7 +47,7 @@
 .docbox-app .reader-panel-actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--db-line); }
 .docbox-app .reader-panel .dbx-annot-panel { padding: 12px 14px; }
 
-/* 页面区右下角的翻页与缩放（设计稿的浮动条） */
+/* 页面区右下角的翻页与缩放（浮动条） */
 .docbox-app .reader-float { position: absolute; right: 18px; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 3px 6px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-float); color: var(--db-mute); box-shadow: 0 6px 20px rgb(0 0 0 / .4); }
 .docbox-app .reader-float .reader-tool { min-width: 28px; height: 28px; padding: 0 4px; }
 .docbox-app .reader-float .reader-page input { width: 40px; background: var(--db-bg); }
