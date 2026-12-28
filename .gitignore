@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Platforms not bundled by the Windows desktop release
+src-tauri/icons/64x64.png
+src-tauri/icons/android/
+src-tauri/icons/ios/
+
+# PDF.js 运行时资源，由 tools/copy-pdfjs-assets.mjs 从 node_modules 复制
+public/pdfjs/
+
+# tools/make-test-samples.py 生成的测试样本
+/test-samples/
+
+# Python
+__pycache__/
+.venv/

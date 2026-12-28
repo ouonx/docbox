@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07080A" />
+    <title>DocBox · 纸间文档盒</title>
+    <!-- v0.7.1 #22 启动动画：覆盖层内联在这里，WebView 一开始渲染就是黑底图标，不出现白屏。 -->
+    <style>
+      html, body { background: #07080A; }
+      #db-splash { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: #07080A; }
+      #db-splash .drag { position: absolute; top: 0; left: 0; right: 0; height: 40px; }
+      #db-splash svg { width: 112px; height: 112px; overflow: visible; }
+      #db-splash path { fill: none; stroke: #fff; stroke-width: 46; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+      #db-splash.static svg { opacity: 0; }
+      #db-splash.static path { stroke-dashoffset: 0; }
+      html.db-splashing #root { opacity: 0; }
+    </style>
+  </head>
+
+  <body>
+    <div id="db-splash" aria-hidden="true">
+      <div class="drag" data-tauri-drag-region></div>
+      <svg viewBox="100 80 824 864">
+        <path pathLength="1" d="M200 332v300c0 34 18 66 47 83l265 158 265-158c29-17 47-49 47-83V332" />
+        <path pathLength="1" d="M512 151 824 332 512 515 200 332Z" />
+        <path pathLength="1" d="M512 515v358" />
+        <path pathLength="1" d="M356 241 512 332 668 241" />
+        <path pathLength="1" d="M356 423 512 332 668 423" />
+      </svg>
+    </div>
+    <script>
+      // 正常启动：五段描线（约 0.82 s）；界面一就绪就淡出，不强制播完。带 PDF 启动或“减少动画”：静态图标 120 ms 淡入后立即淡出。
+      (function () {
+        var root = document.documentElement, splash = document.getElementById("db-splash");
+        var icon = splash.querySelector("svg"), paths = splash.querySelectorAll("path");
+        var EASE = "cubic-bezier(.4,0,.2,1)", TIMES = [[0, 420], [140, 360], [430, 180], [560, 170], [650, 170]];
+        var ready = false, started = false, leaving = false, staticMode = false, minEnd = 0;
+        root.classList.add("db-splashing");
+        function leave() {
+          if (leaving || !started || !ready) return;
+          var wait = Math.max(0, minEnd - performance.now());
+          if (wait > 0) { setTimeout(leave, wait); return; }
+          leaving = true;
+          splash.style.pointerEvents = "none";
+          var rootEl = document.getElementById("root");
+          root.classList.remove("db-splashing");
+          if (rootEl && rootEl.animate) rootEl.animate([{ opacity: 0, transform: "scale(.985)" }, { opacity: 1, transform: "scale(1)" }], { duration: 220, easing: "ease-out" });
+          if (icon.animate) icon.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }], { duration: 200, easing: "ease-out", fill: "forwards" });
+          var fade = splash.animate ? splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" }) : null;
+          var done = function () { if (splash.parentNode) splash.parentNode.removeChild(splash); };
+          if (fade) fade.onfinish = done; else done();
+        }
+        function start(withFile) {
+          if (started) return;
+          started = true;
+          staticMode = withFile || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          if (staticMode) {
+            splash.classList.add("static");
+            if (icon.animate) icon.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out", fill: "forwards" }); else icon.style.opacity = 1;
+            minEnd = performance.now() + 120;
+          } else {
+            for (var i = 0; i < paths.length; i++) {
+              if (paths[i].animate) paths[i].animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: TIMES[i][0], duration: TIMES[i][1], easing: EASE, fill: "forwards" });
+              else paths[i].style.strokeDashoffset = 0;
+            }
+            minEnd = 0;
+          }
+          leave();
+        }
+        // React 首屏完成后调用（src/main.tsx）
+        window.__docboxSplashReady = function () { ready = true; leave(); };
+        // 带 PDF 路径启动时只做静态淡入淡出；后端 60 ms 内没答复就按正常启动
+        var ipc = window.__TAURI_INTERNALS__;
+        if (ipc && ipc.invoke) ipc.invoke("has_launch_file").then(function (v) { start(Boolean(v)); }, function () { start(false); });
+        setTimeout(function () { start(false); }, 60);
+        // 保险：任何异常都不让覆盖层挡住界面
+        setTimeout(function () { ready = true; started = true; minEnd = 0; leave(); }, 6000);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

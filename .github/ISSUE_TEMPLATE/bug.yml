@@ -1,0 +1,42 @@
+name: 报告问题
+description: 功能出错、崩溃或结果不对
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 请不要上传含个人信息或单位资料的文件。安全漏洞请发邮件到 ouo@fornowtoday.com，不要公开提交。
+  - type: input
+    id: version
+    attributes:
+      label: DocBox 版本
+      placeholder: "0.7.7"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎么操作会出现
+      placeholder: |
+        1. 打开……
+        2. 点击……
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际结果和报错内容
+      description: 可以附截图，请先遮住敏感信息。
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: 转换引擎（Office 文件转 PDF 时填写）
+      placeholder: Microsoft Office / WPS / LibreOffice / 没装

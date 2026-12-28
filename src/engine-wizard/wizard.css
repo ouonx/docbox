@@ -1,0 +1,86 @@
+/* v0.7.5 安装转换引擎向导。只用 --db-* 变量，限定在 .docbox-app 下。 */
+.docbox-app .ew-card { position: relative; width: min(760px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 22px 26px 22px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-bg); color: var(--db-ink); box-shadow: 0 18px 60px rgb(0 0 0 / .5); }
+.docbox-app .ew-steps { list-style: none; display: flex; gap: 6px; margin: 0 40px 18px 0; padding: 0; }
+.docbox-app .ew-steps li { flex: 1; display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 2px solid var(--db-line); color: var(--db-faint); font-size: var(--db-fs-small); white-space: nowrap; }
+.docbox-app .ew-steps li i { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--db-float); font-size: 11px; font-style: normal; }
+.docbox-app .ew-steps li.active { border-bottom-color: var(--db-acc); color: var(--db-ink); }
+.docbox-app .ew-steps li.active i { background: var(--db-acc); color: var(--db-on-acc); }
+.docbox-app .ew-steps li.done { border-bottom-color: color-mix(in srgb, var(--db-acc) 45%, var(--db-line)); color: var(--db-mute); }
+.docbox-app .ew-steps li.done i { background: var(--db-acc-soft); color: var(--db-acc-ink); }
+
+.docbox-app .ew-body h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+.docbox-app .ew-body h2.ew-ok { display: flex; align-items: center; gap: 8px; color: var(--db-ok); }
+.docbox-app .ew-lead { margin: 0 0 16px; color: var(--db-mute); font-size: var(--db-fs-body); line-height: 1.7; }
+.docbox-app .ew-lead .text-link { margin-left: 6px; }
+.docbox-app .ew-lead code { padding: 1px 5px; border-radius: 4px; background: var(--db-float); font-size: var(--db-fs-small); }
+.docbox-app .ew-foot, .docbox-app .ew-note { margin: 14px 0 0; color: var(--db-faint); font-size: var(--db-fs-small); line-height: 1.7; }
+
+.docbox-app .ew-choices { display: grid; grid-template-columns: 1fr 1fr 0.85fr; gap: 10px; }
+.docbox-app .ew-choice { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
+.docbox-app .ew-choice.primary { border-color: color-mix(in srgb, var(--db-acc) 55%, var(--db-line)); }
+.docbox-app .ew-choice header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.docbox-app .ew-choice header b { font-size: var(--db-fs-section); }
+.docbox-app .ew-choice header em { padding: 1px 7px; border-radius: var(--db-pill); background: var(--db-acc-soft); color: var(--db-acc-ink); font-size: var(--db-fs-caption); font-style: normal; }
+.docbox-app .ew-choice ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--db-fs-small); }
+.docbox-app .ew-choice li { display: flex; align-items: center; gap: 5px; }
+.docbox-app .ew-choice li .db-icon { color: var(--db-ok); }
+.docbox-app .ew-choice p { flex: 1; margin: 0; color: var(--db-faint); font-size: var(--db-fs-small); line-height: 1.6; }
+.docbox-app .ew-choice.muted header b { color: var(--db-mute); }
+
+.docbox-app .ew-guide { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.docbox-app .ew-guide li { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
+.docbox-app .ew-guide b { font-size: var(--db-fs-small); }
+.docbox-app .ew-guide p { margin: 4px 0 0; color: var(--db-mute); font-size: var(--db-fs-small); line-height: 1.6; }
+.docbox-app .ew-art { width: 100%; height: auto; max-height: 72px; }
+.docbox-app .ew-art-frame { fill: var(--db-bg); stroke: var(--db-float-line); stroke-width: 1.2; }
+.docbox-app .ew-art-bar { fill: var(--db-float); }
+.docbox-app .ew-art-dim { fill: var(--db-line); }
+.docbox-app .ew-art-box { fill: none; stroke: var(--db-mute); stroke-width: 1.4; }
+.docbox-app .ew-art-acc { fill: var(--db-acc); }
+.docbox-app .ew-art-on { fill: none; stroke: var(--db-on-acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.docbox-app .ew-art-line { fill: none; stroke: var(--db-mute); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.docbox-app .ew-wait { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: var(--db-r); background: var(--db-acc-soft); }
+.docbox-app .ew-wait b { display: block; font-size: var(--db-fs-small); }
+.docbox-app .ew-wait small { color: var(--db-mute); font-size: var(--db-fs-caption); }
+.docbox-app .ew-pulse { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--db-acc); animation: ew-pulse 1.6s ease-in-out infinite; }
+.docbox-app .ew-pulse.busy { animation-duration: .6s; }
+@keyframes ew-pulse { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+.docbox-app .ew-grow { flex: 1; }
+
+.docbox-app .ew-rows { list-style: none; margin: 14px 0 0; padding: 0; border: 1px solid var(--db-line); border-radius: var(--db-r); }
+.docbox-app .ew-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+.docbox-app .ew-rows li + li { border-top: 1px solid var(--db-line); }
+.docbox-app .ew-rows span { display: flex; align-items: baseline; gap: 8px; }
+.docbox-app .ew-rows small { color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .ew-rows em { font-size: var(--db-fs-small); font-style: normal; }
+.docbox-app .ew-rows em.ok { color: var(--db-ok); }
+.docbox-app .ew-rows em.warn { color: var(--db-warn); }
+.docbox-app .ew-rows em.bad { color: var(--db-bad); }
+.docbox-app .ew-warn { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 8px 10px; border-radius: var(--db-rs); background: var(--db-warn-soft); color: var(--db-warn); font-size: var(--db-fs-small); }
+.docbox-app .ew-repair { margin-top: 14px; padding: 12px 14px; border-radius: var(--db-r); background: var(--db-warn-soft); font-size: var(--db-fs-small); line-height: 1.7; }
+.docbox-app .ew-repair p { display: flex; align-items: center; gap: 6px; margin: 0; }
+.docbox-app .ew-repair b { color: var(--db-warn); font-weight: 600; }
+.docbox-app .ew-repair ul { margin: 6px 0; padding-left: 20px; color: var(--db-ink); }
+.docbox-app .ew-tips { margin: 0; padding-left: 20px; color: var(--db-ink); font-size: var(--db-fs-body); line-height: 1.9; }
+.docbox-app .ew-actions { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+
+@media (max-width: 760px) {
+  .docbox-app .ew-choices { grid-template-columns: 1fr; }
+}
+
+/* 入口：教程“没有 Office 怎么办”、工具页引擎卡片、质量提示、锁定的 PPT 工具 */
+.docbox-app .guide-no-engine-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.docbox-app .guide-no-engine-list li { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
+.docbox-app .guide-no-engine-list b { display: flex; align-items: center; gap: 6px; font-size: var(--db-fs-small); }
+.docbox-app .guide-no-engine-list em { padding: 0 6px; border-radius: var(--db-pill); background: var(--db-acc-soft); color: var(--db-acc-ink); font-size: var(--db-fs-caption); font-style: normal; }
+.docbox-app .guide-no-engine-list span { color: var(--db-mute); font-size: var(--db-fs-small); line-height: 1.6; }
+.docbox-app .engine-note .engine-note-install { color: var(--db-acc-ink); font-weight: 600; }
+.docbox-app .quality-notice small .text-link { margin-left: 6px; }
+.docbox-app .quality-notice-action { display: block; margin-top: 2px; font-size: var(--db-fs-caption); }
+.docbox-app .function-chip.locked { cursor: pointer; }
+.docbox-app .function-chip.locked:hover { color: var(--db-acc-ink); }
+.docbox-app .engine-card .engine-card-warn { flex-wrap: wrap; }
+.docbox-app .engine-card .engine-card-warn > span { flex: 1 1 160px; }
+.docbox-app .engine-card .engine-card-warn > .text-link { white-space: nowrap; font-weight: 600; }
+.docbox-app .engine-note .engine-note-install { margin-right: 14px; }

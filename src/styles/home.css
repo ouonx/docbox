@@ -1,0 +1,89 @@
+/* 首页、工具分类页、快速开始弹窗 */
+.docbox-app .home-page, .docbox-app .tools-page { max-width: 1180px; margin: 0 auto; }
+
+.docbox-app .home-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 14px; }
+.docbox-app .home-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 200px; padding: 24px; border: 1px dashed var(--db-float-line); border-radius: var(--db-r); color: var(--db-acc-ink); text-align: center; }
+.docbox-app .home-drop h2 { margin-top: 4px; }
+.docbox-app .home-drop p { color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.docbox-app .text-link { padding: 0; border: 0; background: transparent; color: var(--db-acc-ink); font-size: var(--db-fs-small); }
+.docbox-app .text-link:hover:not(:disabled) { text-decoration: underline; }
+.docbox-app .text-link:disabled { color: var(--db-faint); }
+
+.docbox-app .engine-card { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
+.docbox-app .engine-card > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.docbox-app .engine-card ul { list-style: none; margin: 0; padding: 0; }
+.docbox-app .engine-card li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .engine-card li b { font-weight: 500; }
+.docbox-app .engine-card .tone-ok { color: var(--db-ok); }
+.docbox-app .engine-card .tone-missing { color: var(--db-ink); }
+.docbox-app .engine-card .tone-pending { color: var(--db-acc-ink); }
+.docbox-app .engine-card .tone-warn { color: var(--db-warn); }
+.docbox-app .engine-card-warn { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; padding: 6px 8px; border-radius: var(--db-rs); background: var(--db-warn-soft); color: var(--db-warn); font-size: var(--db-fs-caption); }
+.docbox-app .engine-card-warn .db-icon { margin-top: 1px; flex: none; }
+.docbox-app .engine-card-warn b { font-weight: 600; }
+.docbox-app .engine-card-warn .text-link { margin-left: auto; font-size: var(--db-fs-caption); }
+.docbox-app .engine-card > footer { display: flex; justify-content: space-between; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--db-line); color: var(--db-faint); font-size: var(--db-fs-caption); }
+
+.docbox-app .home-section { margin-top: 22px; }
+.docbox-app .home-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.docbox-app .home-section-head > span { color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .home-empty { color: var(--db-faint); font-size: var(--db-fs-small); }
+.docbox-app .recent-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.docbox-app .recent-file { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px; overflow: hidden; border: 1px solid var(--db-line); border-radius: var(--db-r); background: transparent; text-align: left; }
+.docbox-app .recent-file:hover { border-color: var(--db-float-line); background: var(--db-side); }
+.docbox-app .recent-paper { height: 96px; display: flex; flex-direction: column; justify-content: center; gap: 5px; margin-bottom: 8px; padding: 0 calc(50% - 22px); background-color: var(--db-canvas); background-image: linear-gradient(var(--db-paper), var(--db-paper)); background-position: center; background-size: 62px 82px; background-repeat: no-repeat; }
+.docbox-app .recent-paper i { height: 4px; border-radius: 99px; background: #c9c7bf; }
+.docbox-app .recent-paper i:nth-child(1) { width: 70%; height: 5px; background: #8f8d86; }
+.docbox-app .recent-paper i:nth-child(3) { width: 85%; }
+.docbox-app .recent-file b, .docbox-app .recent-file small { padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .recent-file b { color: var(--db-ink); font-size: var(--db-fs-small); font-weight: 500; }
+.docbox-app .recent-file small { color: var(--db-faint); font-size: var(--db-fs-caption); }
+
+.docbox-app .function-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.docbox-app .function-group { padding: 12px 14px 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
+.docbox-app .function-group > header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.docbox-app .function-group-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--db-rs); background: var(--db-side); color: var(--db-mute); }
+.docbox-app .function-chips { display: flex; flex-wrap: wrap; gap: 2px 4px; padding-left: 40px; }
+.docbox-app .function-chip { height: 24px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .function-chip:hover:not(:disabled) { background: var(--db-nav-on); color: var(--db-ink); }
+.docbox-app .function-chip.locked { color: var(--db-faint); }
+.docbox-app .mini-tool-icon { flex: none; display: grid; place-items: center; color: var(--db-mute); }
+
+/* 工具分类页 */
+.docbox-app .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.docbox-app .tool-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: transparent; text-align: left; }
+.docbox-app .tool-card:hover { border-color: var(--db-float-line); background: var(--db-side); }
+.docbox-app .tool-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--db-rs); background: var(--db-side); color: var(--db-mute); }
+.docbox-app .tool-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.docbox-app .tool-title { display: flex; align-items: center; gap: 6px; color: var(--db-ink); font-weight: 600; }
+.docbox-app .tool-title em { padding: 0 6px; border-radius: var(--db-pill); background: var(--db-acc-soft); color: var(--db-acc-ink); font-size: var(--db-fs-caption); font-style: normal; font-weight: 500; }
+.docbox-app .tool-description { color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .tool-formats { color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .tool-arrow { color: var(--db-faint); }
+
+/* 快速开始 */
+.docbox-app .quick-picker-card { position: relative; width: min(880px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 20px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-bg); box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
+.docbox-app .quick-picker-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.docbox-app .quick-picker-card > header p:not(.eyebrow) { margin-top: 2px; color: var(--db-faint); font-size: var(--db-fs-small); }
+.docbox-app .quick-engine-note { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; padding: 10px 12px; border-radius: var(--db-rs); background: var(--db-warn-soft); }
+.docbox-app .quick-engine-note > span { color: var(--db-warn); font-weight: 600; }
+.docbox-app .quick-engine-note b { display: block; color: var(--db-warn); font-weight: 500; }
+.docbox-app .quick-engine-note small { display: block; color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .quick-picker-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.docbox-app .quick-picker-groups h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.docbox-app .quick-picker-groups > section > div { display: flex; flex-direction: column; gap: 1px; }
+.docbox-app .quick-tool { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); text-align: left; }
+.docbox-app .quick-tool:hover:not(:disabled) { background: var(--db-nav-on); color: var(--db-ink); }
+.docbox-app .quick-tool > span { display: grid; place-items: center; }
+.docbox-app .quick-tool b { flex: 1; min-width: 0; overflow: hidden; color: var(--db-ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .quick-tool small { display: none; }
+.docbox-app .quick-tool i { color: var(--db-faint); font-style: normal; }
+.docbox-app .quick-tool.locked b { color: var(--db-faint); }
+.docbox-app .quick-tool.locked small { display: block; color: var(--db-warn); font-size: var(--db-fs-caption); }
+
+@media (max-width: 860px) {
+  .docbox-app .home-top { grid-template-columns: 1fr; }
+}
+.docbox-app .recent-paper.has-thumb { align-items: center; padding: 0; background-image: none; }
+.docbox-app .recent-paper.has-thumb img { display: block; width: 62px; max-height: 88px; object-fit: contain; object-position: top; background: var(--db-paper); box-shadow: 0 1px 6px rgb(0 0 0 / .4); }

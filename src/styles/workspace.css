@@ -1,0 +1,155 @@
+/* 工具工作区：队列 + 设置面板 + 运行栏；水印与页码（P2）设置 */
+.docbox-app .workspace-page { max-width: 1280px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+.docbox-app .workspace-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.docbox-app .workspace-head .tool-icon { width: 34px; height: 34px; }
+.docbox-app .workspace-head > div:not(.workspace-head-actions) { min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.docbox-app .workspace-head h1 { font-size: var(--db-fs-title); white-space: nowrap; }
+.docbox-app .workspace-head p { color: var(--db-faint); font-size: var(--db-fs-small); }
+.docbox-app .workspace-head-grow { flex: 1; }
+.docbox-app .workspace-head-actions { flex: none; display: flex; gap: 6px; }
+.docbox-app .settings-title { margin-bottom: 2px; }
+.docbox-app .drop-zone { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; padding: 10px; border: 1px dashed var(--db-float-line); border-radius: var(--db-r); background: transparent; color: var(--db-mute); }
+.docbox-app .drop-zone:hover { border-color: var(--db-acc); background: var(--db-acc-soft); color: var(--db-ink); }
+.docbox-app .drop-zone div { text-align: left; }
+.docbox-app .drop-zone b { display: block; color: var(--db-ink); font-weight: 500; }
+.docbox-app .drop-zone small { display: block; color: var(--db-faint); font-size: var(--db-fs-caption); }
+
+/* 底部：保存到 + 唯一的蓝色开始按钮 */
+.docbox-app .run-dock { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 16px; margin-top: auto; padding: 10px 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
+.docbox-app .workspace-grid { margin-bottom: 14px; }
+.docbox-app .run-save { min-width: 0; flex: 0 1 auto; display: flex; align-items: center; gap: 10px; }
+.docbox-app .run-save > span:first-child { flex: none; color: var(--db-faint); font-size: var(--db-fs-small); }
+.docbox-app .run-status { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.docbox-app .run-hint { min-width: 0; overflow: hidden; color: var(--db-faint); font-size: var(--db-fs-small); text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .overall-progress { flex: 0 1 200px; }
+.docbox-app .run-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.docbox-app .run-button { min-height: 32px; min-width: 96px; padding: 0 18px; }
+
+
+.docbox-app .workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--db-panel-w); gap: 14px; align-items: start; }
+.docbox-app .queue-panel { min-height: 400px; padding: 14px; }
+.docbox-app .settings-panel { position: sticky; top: 0; padding: 14px; }
+
+
+
+
+/* 水印与页码（P2）：左侧设置、右侧实时预览 */
+.docbox-app .workspace-grid.stamp-workspace { grid-template-columns: 1fr; }
+.docbox-app .stamp-workspace .queue-panel { min-height: 0; }
+.docbox-app .stamp-workspace .settings-panel { position: static; }
+.docbox-app .stamp-settings { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.docbox-app .stamp-workspace .stamp-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+.docbox-app .stamp-settings > .stamp-block { grid-column: 1; }
+.docbox-app .stamp-settings > .watermark-preview-card { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 12px; margin-top: 0; }
+.docbox-app .stamp-settings > .stamp-templates { grid-column: 2; grid-row: 4; }
+.docbox-app .stamp-block { padding: 12px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-bg); }
+.docbox-app .stamp-block h4 { margin: 0 0 4px; font-size: var(--db-fs-section); }
+.docbox-app .stamp-block .field { margin-top: 8px; }
+.docbox-app .stamp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+.docbox-app .stamp-range-hint { display: block; margin-top: 8px; color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .watermark-presets { margin-top: 10px; }
+.docbox-app .watermark-presets > span { display: block; margin-bottom: 6px; color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 500; }
+.docbox-app .watermark-presets > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.docbox-app .watermark-presets button { min-height: 28px; padding: 2px 6px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .watermark-presets button:hover { border-color: var(--db-float-line); color: var(--db-ink); }
+.docbox-app .watermark-presets button.recommended { border-color: var(--db-acc); background: var(--db-acc-soft); color: var(--db-acc-ink); }
+.docbox-app .compact-range > span { display: flex; align-items: center; justify-content: space-between; }
+.docbox-app .compact-range > span b { color: var(--db-acc-ink); font-weight: 500; }
+.docbox-app .compact-range > input[type="range"] { height: 20px; }
+.docbox-app .watermark-preview-card { padding: 12px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-canvas); }
+.docbox-app .watermark-preview-card > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.docbox-app .watermark-preview-card > header b { color: var(--db-ink); font-weight: 500; }
+.docbox-app .watermark-preview-card > header span { color: var(--db-faint); font-size: var(--db-fs-caption); text-align: right; }
+.docbox-app .stamp-preview { position: relative; width: min(100%, 420px); margin: 0 auto; overflow: hidden; border-radius: 2px; background: var(--db-paper); box-shadow: 0 4px 16px rgb(0 0 0 / .4); }
+.docbox-app .stamp-preview img, .docbox-app .stamp-preview svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.docbox-app .stamp-preview-page { width: 46px; height: 20px; padding: 0 4px; border: 1px solid var(--db-line); border-radius: 4px; background: var(--db-side); color: var(--db-ink); font-size: var(--db-fs-caption); }
+.docbox-app .mock-document-lines { position: absolute; inset: 13% 12%; display: grid; align-content: start; gap: 10px; opacity: .5; }
+.docbox-app .mock-document-lines i { width: 100%; height: 5px; border-radius: 99px; background: #c9c7bf; }
+.docbox-app .mock-document-lines i:nth-child(2) { width: 70%; }
+.docbox-app .mock-document-lines i:nth-child(4) { width: 82%; margin-top: 20px; }
+.docbox-app .stamp-templates ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.docbox-app .stamp-templates li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.docbox-app .stamp-templates li > button:first-child { flex: 1; padding: 6px 8px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: transparent; color: var(--db-ink); font-size: var(--db-fs-small); text-align: left; }
+.docbox-app .stamp-templates li > button:first-child:hover { border-color: var(--db-float-line); color: var(--db-acc-ink); }
+.docbox-app .stamp-templates small { color: var(--db-faint); font-size: var(--db-fs-caption); }
+
+@media (max-width: 960px) {
+  .docbox-app .workspace-grid { grid-template-columns: 1fr; }
+  .docbox-app .settings-panel { position: static; }
+  .docbox-app .stamp-workspace .stamp-settings { grid-template-columns: 1fr; }
+  .docbox-app .stamp-settings > .watermark-preview-card, .docbox-app .stamp-settings > .stamp-templates { grid-column: 1; grid-row: auto; position: static; }
+}
+@media (max-width: 760px) {
+        .docbox-app .watermark-presets > div, .docbox-app .stamp-grid { grid-template-columns: 1fr; }
+}
+
+/* 批量工具共用表格（components/BatchQueue.tsx） */
+.docbox-app .queue-panel { min-height: 420px; padding: 0; overflow: hidden; }
+.docbox-app .q-table { display: flex; flex-direction: column; }
+.docbox-app .q-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 170px 150px; align-items: center; gap: 12px; height: var(--db-row); padding: 0 16px; border-bottom: 1px solid var(--db-line); font-size: var(--db-fs-body); cursor: default; }
+.docbox-app .q-row:not(.q-head):hover { background: color-mix(in srgb, var(--db-side) 70%, transparent); }
+.docbox-app .q-row.selected { background: var(--db-acc-soft); }
+.docbox-app .q-row.unfit .q-file b { color: var(--db-faint); }
+.docbox-app .q-head { height: 34px; color: var(--db-faint); font-size: var(--db-fs-caption); font-weight: 500; }
+.docbox-app .q-head span:nth-child(4), .docbox-app .q-actions { justify-self: end; }
+.docbox-app .q-file { min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--db-faint); }
+.docbox-app .q-file b { min-width: 0; overflow: hidden; color: var(--db-ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .q-pages { color: var(--db-mute); font-variant-numeric: tabular-nums; }
+.docbox-app .q-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: var(--db-pill); font-size: var(--db-fs-caption); font-weight: 500; white-space: nowrap; }
+.docbox-app .q-tag.muted { background: var(--db-float); color: var(--db-mute); }
+.docbox-app .q-tag.ok { background: var(--db-ok-soft); color: var(--db-ok); }
+.docbox-app .q-tag.warn { background: var(--db-warn-soft); color: var(--db-warn); }
+.docbox-app .q-tag.bad { background: var(--db-bad-soft); color: var(--db-bad); }
+.docbox-app .q-progress { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.docbox-app .q-progress i { flex: 0 0 70px; height: 4px; overflow: hidden; border-radius: 99px; background: var(--db-line); }
+.docbox-app .q-progress em { display: block; height: 100%; background: var(--db-acc); }
+.docbox-app .q-progress b { min-width: 0; overflow: hidden; color: var(--db-mute); font-size: var(--db-fs-caption); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .q-actions { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.docbox-app .q-link { padding: 0 2px; border: 0; background: transparent; color: var(--db-acc-ink); font-size: var(--db-fs-small); }
+.docbox-app .q-link:hover { text-decoration: underline; }
+.docbox-app .q-link.muted { color: var(--db-mute); }
+.docbox-app .q-dot { color: var(--db-faint); }
+.docbox-app .q-move { display: none; gap: 0; margin-right: 6px; }
+.docbox-app .q-row:hover .q-move { display: inline-flex; }
+.docbox-app .q-move button { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--db-mute); }
+.docbox-app .q-move button:hover:not(:disabled) { background: var(--db-float); color: var(--db-ink); }
+.docbox-app .q-move button:disabled { opacity: .3; }
+.docbox-app .q-drop { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 16px 16px; min-height: 48px; padding: 10px; border: 1px dashed var(--db-float-line); border-radius: var(--db-r); background: transparent; color: var(--db-mute); }
+.docbox-app .q-drop:hover { border-color: var(--db-acc); background: var(--db-acc-soft); color: var(--db-ink); }
+.docbox-app .q-drop.empty { min-height: 200px; flex-direction: column; text-align: center; }
+.docbox-app .q-drop b { display: block; font-weight: 400; }
+.docbox-app .q-drop.empty b { color: var(--db-ink); font-weight: 500; }
+.docbox-app .q-drop small { display: block; color: var(--db-faint); font-size: var(--db-fs-caption); }
+
+/* 设置面板：只读项与工具质量提示 */
+.docbox-app .readonly-field b { height: var(--db-control); display: flex; align-items: center; padding: 0 9px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-mute); font-weight: 400; }
+.docbox-app .tool-notice { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: var(--db-rs); background: var(--db-warn-soft); color: var(--db-warn); font-size: var(--db-fs-small); }
+.docbox-app .tool-notice .db-icon { margin-top: 1px; }
+.docbox-app .stamp-hint { display: block; margin-top: 10px; }
+.docbox-app .text-link.muted { color: var(--db-mute); }
+
+/* 底部：保存到 · 汇总 · 开始 */
+.docbox-app .run-save { min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--db-faint); font-size: var(--db-fs-small); }
+.docbox-app .run-save > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .run-save b { color: var(--db-ink); font-weight: 400; }
+.docbox-app .run-status { justify-content: flex-end; }
+@media (max-width: 860px) {
+  .docbox-app .q-row { grid-template-columns: minmax(0, 1fr) 40px 120px 110px; padding: 0 10px; gap: 8px; }
+}
+
+/* v0.7.1 #9：水印页码预览翻页（滑动条标出添加 / 跳过的页） */
+.docbox-app .stamp-skip-note { margin-top: 10px; padding: 6px 10px; border-radius: var(--db-rs); background: var(--db-warn-soft); color: var(--db-warn); font-size: var(--db-fs-small); text-align: center; }
+.docbox-app .stamp-pager { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.docbox-app .stamp-pager-step { flex: none; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: transparent; color: var(--db-mute); }
+.docbox-app .stamp-pager-step:hover:not(:disabled) { background: var(--db-float); color: var(--db-ink); }
+.docbox-app .stamp-pager-step:disabled { opacity: .4; }
+.docbox-app .stamp-pager-step.prev .db-icon { transform: rotate(90deg); }
+.docbox-app .stamp-pager-step.next .db-icon { transform: rotate(-90deg); }
+.docbox-app .stamp-pager-range { flex: 1; min-width: 0; height: 8px; margin: 0; border-radius: var(--db-pill); background: var(--db-line); -webkit-appearance: none; appearance: none; cursor: pointer; }
+.docbox-app .stamp-pager-range::-webkit-slider-thumb { width: 16px; height: 16px; border: 2px solid var(--db-canvas); border-radius: 50%; background: var(--db-ink); box-shadow: 0 0 0 1px var(--db-float-line); -webkit-appearance: none; appearance: none; }
+.docbox-app .stamp-pager-range:disabled { cursor: default; opacity: .6; }
+.docbox-app .stamp-pager-legend { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .stamp-pager-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.docbox-app .stamp-pager-legend i { width: 10px; height: 6px; border-radius: 2px; background: var(--db-line); }
+.docbox-app .stamp-pager-legend i.on { background: var(--db-acc); }
+.docbox-app .stamp-pager-legend .grow { flex: 1; }

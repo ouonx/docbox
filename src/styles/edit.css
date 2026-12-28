@@ -1,0 +1,100 @@
+/* 文档外壳“编辑”模式（v0.7 P3；v0.7.4 并入标注、改为连续滚动视图）。只用 --db-* 变量，限定在 .docbox-app 下。 */
+
+/* 模式按钮行右侧的编辑工具 */
+.docbox-app .dbx-edit-bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; color: var(--db-mute); white-space: nowrap; }
+.docbox-app .dbx-edit-bar .dbx-annot-tool:disabled { opacity: .4; }
+.docbox-app .dbx-edit-bar .dbx-annot-msg { overflow: hidden; text-overflow: ellipsis; }
+.docbox-app .dbx-edit-sep { flex: none; width: 1px; height: 18px; margin: 0 4px; background: var(--db-line); }
+.docbox-app .dbx-edit-grow { flex: 1; }
+@media (max-width: 1400px) {
+  .docbox-app .dbx-edit-bar .dbx-annot-tool { width: 30px; justify-content: center; padding: 0; font-size: 0; }
+  .docbox-app .dbx-edit-bar .dbx-annot-tool .db-icon { font-size: initial; }
+}
+
+/* 页面与覆盖层 */
+.docbox-app .dbx-edit-line { position: absolute; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; cursor: text; touch-action: none; }
+.docbox-app .dbx-edit-line:hover { border-color: color-mix(in srgb, var(--db-acc) 70%, transparent); background: color-mix(in srgb, var(--db-acc) 8%, transparent); }
+.docbox-app .dbx-edit-line.covered:hover { border-style: dashed; border-color: var(--db-warn); background: color-mix(in srgb, var(--db-warn) 8%, transparent); }
+.docbox-app .dbx-edit-line.active { border-color: var(--db-acc); background: color-mix(in srgb, var(--db-acc) 14%, transparent); }
+.docbox-app .dbx-edit-line.covered.active { border-color: var(--db-warn); background: color-mix(in srgb, var(--db-warn) 14%, transparent); }
+.docbox-app .dbx-edit-image { position: absolute; border: 1px dashed transparent; cursor: move; touch-action: none; }
+.docbox-app .dbx-edit-image:hover { border-color: var(--db-acc); }
+.docbox-app .dbx-edit-image.active { border: 2px solid var(--db-acc); background: color-mix(in srgb, var(--db-acc) 8%, transparent); }
+.docbox-app .dbx-edit-image.locked { cursor: not-allowed; }
+.docbox-app .dbx-edit-image.locked:hover, .docbox-app .dbx-edit-image.locked.active { border-color: var(--db-warn); }
+.docbox-app .dbx-edit-handle { position: absolute; right: -6px; bottom: -6px; width: 11px; height: 11px; border: 2px solid var(--db-on-acc); border-radius: 2px; background: var(--db-acc); cursor: nwse-resize; }
+
+/* 右侧属性面板 */
+.docbox-app .dbx-edit-tabs { flex: none; display: flex; gap: 2px; padding: 8px 10px 0; border-bottom: 1px solid var(--db-line); }
+.docbox-app .dbx-edit-tabs button { height: 30px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 500; }
+.docbox-app .dbx-edit-tabs button:hover { color: var(--db-ink); }
+.docbox-app .dbx-edit-tabs button.active { border-bottom-color: var(--db-acc); color: var(--db-ink); }
+.docbox-app .dbx-edit-panel section + section { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--db-line); }
+.docbox-app .dbx-edit-panel h3 small { margin-left: 6px; padding: 0 6px; border-radius: var(--db-pill); background: var(--db-float); color: var(--db-mute); font-size: var(--db-fs-caption); font-weight: 500; }
+.docbox-app .dbx-edit-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: var(--db-fs-small); }
+.docbox-app .dbx-edit-field > span { color: var(--db-faint); font-size: var(--db-fs-caption); font-weight: 500; }
+.docbox-app .dbx-edit-field textarea, .docbox-app .dbx-edit-field select, .docbox-app .dbx-edit-field input { width: 100%; min-height: var(--db-control); padding: 5px 8px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-ink); font: inherit; font-size: var(--db-fs-body); }
+.docbox-app .dbx-edit-field textarea { resize: vertical; line-height: 1.5; }
+.docbox-app .dbx-edit-field textarea:focus, .docbox-app .dbx-edit-field select:focus, .docbox-app .dbx-edit-field input:focus { outline: none; border-color: var(--db-acc); }
+.docbox-app .dbx-edit-field input[type="color"] { padding: 2px 4px; }
+.docbox-app .dbx-edit-original { margin: 0; padding: 6px 8px; border-radius: var(--db-rs); background: var(--db-side); color: var(--db-mute); line-height: 1.5; word-break: break-all; }
+.docbox-app .dbx-edit-row { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; gap: 8px; }
+.docbox-app .dbx-edit-hint { margin: 6px 0 10px; color: var(--db-faint); font-size: var(--db-fs-caption); line-height: 1.6; }
+.docbox-app .dbx-edit-meta { margin: 4px 0 8px; color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .dbx-edit-warn { display: flex; gap: 6px; margin: 6px 0 10px; padding: 7px 9px; border-radius: var(--db-rs); background: var(--db-warn-soft); color: var(--db-warn); font-size: var(--db-fs-caption); line-height: 1.6; }
+.docbox-app .dbx-edit-warn .db-icon { flex: none; margin-top: 2px; }
+.docbox-app .dbx-edit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.docbox-app .dbx-edit-history ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.docbox-app .dbx-edit-history ol > li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: var(--db-rs); font-size: var(--db-fs-small); }
+.docbox-app .dbx-edit-history ol > li:last-child { background: var(--db-acc-soft); }
+.docbox-app .dbx-edit-history ol > li > span { flex: none; width: 16px; color: var(--db-faint); font-size: var(--db-fs-caption); text-align: right; }
+.docbox-app .dbx-edit-history ol > li > b { flex: 1; min-width: 0; overflow: hidden; color: var(--db-ink); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .dbx-edit-history ol > li > em { flex: none; color: var(--db-faint); font-size: var(--db-fs-caption); font-style: normal; }
+.docbox-app .dbx-edit-metadata dl { margin: 0 0 10px; display: flex; flex-direction: column; gap: 2px; font-size: var(--db-fs-small); }
+.docbox-app .dbx-edit-metadata dl div { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.docbox-app .dbx-edit-metadata dt { flex: none; width: 72px; overflow: hidden; color: var(--db-faint); text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .dbx-edit-metadata dd { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--db-ink); text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .dbx-edit-metadata .reader-tool { flex: none; min-width: 24px; height: 24px; padding: 0; color: var(--db-faint); }
+.docbox-app .dbx-edit-metadata .reader-tool:hover:not(:disabled) { color: var(--db-bad); }
+.docbox-app .dbx-edit-panel .quality-notice { flex-direction: column; gap: 2px; }
+
+/* v0.7.4：叠加在 PDF.js 每页上的“改内容”层 */
+.docbox-app .dbx-edit-host { position: absolute; inset: 0; z-index: 510; }
+.docbox-app .dbx-edit-layer { position: absolute; inset: 0; color-scheme: only light; touch-action: none; }
+.docbox-app .dbx-edit-layer.tool-text { cursor: text; }
+.docbox-app .dbx-edit-layer.tool-rect, .docbox-app .dbx-edit-layer.tool-ellipse, .docbox-app .dbx-edit-layer.tool-line, .docbox-app .dbx-edit-layer.tool-cover { cursor: crosshair; }
+.docbox-app .dbx-edit-line.moving { border-color: var(--db-acc); background: color-mix(in srgb, var(--db-acc) 14%, transparent); cursor: move; }
+.docbox-app .dbx-edit-inplace { position: absolute; display: flex; align-items: center; border: 1px solid var(--db-acc); border-radius: 3px; background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--db-acc) 25%, transparent); }
+.docbox-app .dbx-edit-inplace input { box-sizing: border-box; margin: 0; padding: 0 2px; border: 0; outline: none; background: transparent; white-space: pre; }
+.docbox-app .dbx-edit-grip { position: absolute; left: -20px; top: 50%; width: 18px; height: 22px; margin-top: -11px; display: grid; place-items: center; border-radius: 3px; background: var(--db-acc); color: var(--db-on-acc); cursor: move; }
+.docbox-app .dbx-edit-newtext { position: absolute; box-sizing: border-box; margin: 0; padding: 1px 2px; border: 1px dashed var(--db-acc); border-radius: 2px; background: rgb(255 255 255 / .85); outline: none; resize: none; overflow: hidden; white-space: pre-wrap; word-break: break-all; }
+.docbox-app .dbx-edit-draw { position: absolute; box-sizing: border-box; border: 1px solid var(--db-acc); pointer-events: none; }
+.docbox-app .dbx-edit-draw.text { border-style: dashed; background: color-mix(in srgb, var(--db-acc) 6%, transparent); }
+.docbox-app .dbx-edit-draw.cover { border: 1px dashed var(--db-warn); }
+.docbox-app .dbx-edit-svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.docbox-app .dbx-edit-loading { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 3px 10px; border-radius: var(--db-pill); background: var(--db-float); color: var(--db-mute); font-size: var(--db-fs-caption); pointer-events: none; }
+
+/* 顶栏：改内容 / 标注 两组 */
+.docbox-app .dbx-edit-groups { flex: none; display: inline-flex; padding: 2px; border-radius: var(--db-rs); background: var(--db-float); }
+.docbox-app .dbx-edit-groups button { height: 26px; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border: 0; border-radius: calc(var(--db-rs) - 2px); background: transparent; color: var(--db-mute); font: inherit; font-size: var(--db-fs-small); cursor: pointer; white-space: nowrap; }
+.docbox-app .dbx-edit-groups button:hover { color: var(--db-ink); }
+.docbox-app .dbx-edit-groups button.active { background: var(--db-acc-soft); color: var(--db-acc-ink); font-weight: 600; }
+.docbox-app .dbx-edit-groups small { min-width: 16px; padding: 0 4px; border-radius: var(--db-pill); background: var(--db-acc); color: var(--db-on-acc); font-size: 11px; line-height: 16px; text-align: center; }
+.docbox-app .dbx-tool-wrap { display: contents; }
+
+/* 右栏文字格式 */
+.docbox-app .dbx-fmt { margin: 4px 0 6px; }
+.docbox-app .dbx-fmt .dbx-edit-row, .docbox-app .dbx-edit-panel .dbx-edit-row { grid-template-columns: 1fr 1fr; align-items: end; }
+.docbox-app .dbx-fmt-row { display: flex; align-items: center; gap: 2px; margin: 0 0 10px; }
+.docbox-app .dbx-fmt-btn { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); cursor: pointer; }
+.docbox-app .dbx-fmt-btn:hover { background: var(--db-float); color: var(--db-ink); }
+.docbox-app .dbx-fmt-btn.active { border-color: color-mix(in srgb, var(--db-acc) 40%, transparent); background: var(--db-acc-soft); color: var(--db-acc-ink); }
+.docbox-app .dbx-fmt-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--db-line); }
+.docbox-app .dbx-edit-field input[type="range"] { min-height: 0; padding: 0; border: 0; accent-color: var(--db-acc); }
+.docbox-app .dbx-edit-check { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: var(--db-fs-small); color: var(--db-ink); }
+
+/* 抓手平移 */
+.docbox-app .reader-container.is-grab, .docbox-app .reader-container.is-grab * { cursor: grab !important; }
+.docbox-app .reader-container.is-panning, .docbox-app .reader-container.is-panning * { cursor: grabbing !important; user-select: none; }
+.docbox-app .reader-float .reader-tool.active, .docbox-app .reader-toolbar .reader-tool.active, .docbox-app .shell-reader-tools .reader-tool.active { background: var(--db-acc-soft); color: var(--db-acc-ink); }
+.docbox-app .reader-pan-hint { margin: 12px 0 0; color: var(--db-faint); font-size: var(--db-fs-caption); line-height: 1.6; }

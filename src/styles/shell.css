@@ -1,0 +1,56 @@
+/* 应用外壳：窗口顶栏（v0.7.1，titlebar.css）+ 左导航（208px，收起为 56px 图标栏）+ 内容区 */
+.docbox-app.app-shell { height: 100vh; display: grid; grid-template-columns: var(--db-side-w) minmax(0, 1fr); grid-template-rows: var(--db-titlebar-h) minmax(0, 1fr); overflow: hidden; }
+.docbox-app.app-shell.sidebar-collapsed { grid-template-columns: var(--db-rail-w) minmax(0, 1fr); }
+
+.docbox-app .app-sidebar { min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 8px; border-right: 1px solid var(--db-line); background: var(--db-side); overflow: hidden auto; }
+.docbox-app .sidebar-brandbar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 26px; padding: 0 2px 2px; }
+.docbox-app .sidebar-brandbar:empty { display: none; }
+.docbox-app .sidebar-toggle { flex: none; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-faint); }
+.docbox-app .sidebar-toggle:hover { background: var(--db-nav-on); color: var(--db-ink); }
+
+.docbox-app .main-nav { display: flex; flex-direction: column; gap: 1px; }
+.docbox-app .main-nav > p { margin: 12px 0 4px; padding: 0 10px; color: var(--db-faint); font-size: var(--db-fs-caption); font-weight: 500; }
+.docbox-app .nav-group { display: flex; flex-direction: column; gap: 1px; }
+.docbox-app .nav-sub { display: flex; flex-direction: column; gap: 1px; margin: 1px 0 4px; }
+.docbox-app .main-nav .nav-sub button { height: 30px; padding-left: 28px; font-size: var(--db-fs-small); }
+.docbox-app .nav-bottom { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--db-line); }
+.docbox-app .main-nav button { position: relative; height: var(--db-nav-row); display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); text-align: left; }
+.docbox-app .main-nav button:hover { background: color-mix(in srgb, var(--db-nav-on) 60%, transparent); color: var(--db-ink); }
+.docbox-app .main-nav button.active { background: var(--db-nav-on); color: var(--db-ink); }
+.docbox-app .main-nav button > b { flex: 1; min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .main-nav button > i { color: var(--db-faint); font-size: var(--db-fs-caption); font-style: normal; }
+
+
+/* 收起：56px 图标栏 */
+.docbox-app .app-sidebar.collapsed { padding: 10px 6px; align-items: stretch; }
+.docbox-app .app-sidebar.collapsed .sidebar-brandbar { justify-content: center; padding: 0 0 4px; }
+.docbox-app .app-sidebar.collapsed .main-nav button > b,
+.docbox-app .app-sidebar.collapsed .main-nav button > i,
+.docbox-app .app-sidebar.collapsed .main-nav > p { display: none; }
+.docbox-app .app-sidebar.collapsed .main-nav button { justify-content: center; padding: 0; }
+.docbox-app .app-sidebar.collapsed .nav-sub { display: none; }
+
+/* 内容区（v0.7 起不再有顶栏，每页自带标题行） */
+.docbox-app .main-content { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--db-bg); }
+
+.docbox-app .page-content { flex: 1; min-height: 0; width: 100%; padding: 18px var(--db-gutter) 24px; overflow: auto; }
+.docbox-app .page-content.reader-content { padding: 0; overflow: hidden; }
+
+/* 页面标题区（各页共用） */
+.docbox-app .page-intro { margin-bottom: 16px; }
+.docbox-app .page-intro h1 { font-size: var(--db-fs-title); }
+.docbox-app .page-intro > p:not(.eyebrow) { margin-top: 4px; color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 18px 0 10px; }
+.docbox-app .section-heading p { margin-top: 2px; color: var(--db-faint); font-size: var(--db-fs-small); }
+.docbox-app .section-heading > span { color: var(--db-faint); font-size: var(--db-fs-caption); }
+
+@media (max-width: 860px) {
+  .docbox-app.app-shell { grid-template-columns: var(--db-rail-w) minmax(0, 1fr); }
+  .docbox-app .app-sidebar { padding: 10px 6px; }
+  .docbox-app .app-sidebar .main-nav button > b,
+  .docbox-app .app-sidebar .main-nav button > i,
+  .docbox-app .app-sidebar .main-nav > p,
+  .docbox-app .app-sidebar .sidebar-toggle { display: none; }
+  .docbox-app .app-sidebar .main-nav button { justify-content: center; padding: 0; }
+  .docbox-app .app-sidebar .nav-sub { display: none; }
+}

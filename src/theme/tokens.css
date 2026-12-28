@@ -1,0 +1,85 @@
+/*
+ * DocBox "墨黑" design tokens.
+ * Not imported yet. UI-1 imports this once and replaces hard-coded colours with these variables.
+ * Every token is scoped under .docbox-app so PDF.js global CSS is never touched.
+ */
+.docbox-app {
+  /* surfaces */
+  --db-bg: #262624;          /* main area, panels */
+  --db-side: #1f1e1d;        /* sidebar, tab strip, status bar */
+  --db-canvas: #1b1b1a;      /* behind PDF pages, page grid */
+  --db-float: #31302e;       /* menus, floating toolbars, popovers */
+  --db-float-line: #47453f;
+  --db-paper: #f4f3ee;       /* thumbnails and page previews; PDF.js pages keep their own colours */
+
+  /* lines and selection */
+  --db-line: #383734;        /* dividers, control borders */
+  --db-nav-on: #383734;      /* selected nav item: neutral, not accent */
+
+  /* text */
+  --db-ink: #f5f4ef;
+  --db-mute: #aaa79e;
+  --db-faint: #7f7c74;
+
+  /* accent: primary button, links, progress, current mode, current thumbnail only */
+  --db-acc: #2c84db;
+  --db-acc-ink: #7cb5ef;     /* links and accent text on dark */
+  --db-acc-soft: #1d2a37;    /* selected row, current mode background */
+  --db-on-acc: #ffffff;
+
+  /* status: results only, never decoration */
+  --db-ok: #6cc46f;   --db-ok-soft: #1f3321;
+  --db-warn: #f0a13a; --db-warn-soft: #46310f;   /* quality notices (§2) */
+  --db-bad: #f07b7b;  --db-bad-soft: #3f2121;
+  --db-hl: #ffd75e;                              /* search hit, highlight */
+  --db-close: #c42b1c;                           /* title bar close button hover (Windows 11) */
+
+  /* type: Plex for Latin and digits, ZiXie Round Hei for Chinese (v0.7.6), YaHei for characters it lacks */
+  --db-font: "IBM Plex Sans", "ZiXie Round Hei", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --db-fs-title: 16px;   /* page title, weight 600 */
+  --db-fs-section: 13px; /* section title, weight 600 */
+  --db-fs-body: 13px;
+  --db-fs-small: 12px;
+  --db-fs-caption: 11px; /* column headers, counts, weight 500 */
+
+  /* sizes */
+  --db-side-w: 208px;
+  --db-rail-w: 56px;
+  --db-panel-w: 268px;
+  --db-thumbs-w: 150px;
+  --db-row: 40px;        /* queue / table row */
+  --db-nav-row: 34px;
+  --db-control: 30px;    /* buttons, inputs */
+  --db-status-h: 28px;
+  --db-gutter: 18px;     /* content left/right padding */
+  --db-titlebar-h: 38px; /* custom title bar (v0.7.1 #20) */
+
+  /* radius */
+  --db-r: 8px;           /* panels, cards */
+  --db-rs: 6px;          /* controls */
+  --db-pill: 999px;      /* tags, mode buttons */
+
+  color-scheme: dark;
+  font-family: var(--db-font);
+  font-variant-numeric: tabular-nums;
+  background: var(--db-bg);
+  color: var(--db-ink);
+}
+
+/* 设置 → 字号与字体 → 微软雅黑：中文改用系统字体。 */
+.docbox-app.db-font-system {
+  --db-font: "IBM Plex Sans", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+}
+
+/*
+ * 界面字号（v0.7.1 #10）：设置 → 字号与字体 → 小 / 标准 / 大。
+ * 只改 --db-* 变量，文字、行高、控件与侧栏宽度一起缩放；PDF 页面不受影响。
+ */
+.docbox-app.db-size-small {
+  --db-fs-title: 15px; --db-fs-section: 12px; --db-fs-body: 12px; --db-fs-small: 11px; --db-fs-caption: 10px;
+  --db-side-w: 196px; --db-panel-w: 252px; --db-row: 36px; --db-nav-row: 31px; --db-control: 28px; --db-status-h: 26px; --db-titlebar-h: 36px;
+}
+.docbox-app.db-size-large {
+  --db-fs-title: 18px; --db-fs-section: 15px; --db-fs-body: 15px; --db-fs-small: 14px; --db-fs-caption: 12.5px;
+  --db-side-w: 232px; --db-panel-w: 300px; --db-row: 46px; --db-nav-row: 38px; --db-control: 34px; --db-status-h: 31px; --db-titlebar-h: 42px;
+}

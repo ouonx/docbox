@@ -1,0 +1,56 @@
+/* 自定义标题栏：窗口无原生边框，一条深色顶栏放图标、首页、文档标签页、查找与窗口按钮。 */
+.docbox-app .titlebar { grid-column: 1 / -1; height: var(--db-titlebar-h); min-width: 0; display: flex; align-items: stretch; background: var(--db-canvas); border-bottom: 1px solid var(--db-line); user-select: none; -webkit-user-select: none; }
+.docbox-app .titlebar-brand { flex: none; width: 46px; display: grid; place-items: center; }
+.docbox-app .titlebar-brand .brand-box { width: 20px; height: 20px; pointer-events: none; }
+
+.docbox-app .titlebar-tabs { min-width: 0; flex: 0 1 auto; display: flex; align-items: flex-end; gap: 2px; padding-top: 5px; overflow: hidden; }
+.docbox-app .titlebar-tab { position: relative; flex: 0 1 200px; min-width: 96px; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0; border: 1px solid transparent; border-bottom: 0; border-radius: var(--db-rs) var(--db-rs) 0 0; background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 500; }
+.docbox-app .titlebar-tab.home { flex: none; min-width: 0; padding: 0 12px 0 10px; }
+.docbox-app .titlebar-tab:hover { background: color-mix(in srgb, var(--db-bg) 55%, transparent); color: var(--db-ink); }
+.docbox-app .titlebar-tab.active { top: 1px; border-color: var(--db-line); background: var(--db-bg); color: var(--db-ink); }
+.docbox-app .titlebar-tab-name { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 7px; padding: 0 2px 0 10px; border: 0; background: transparent; color: inherit; font-size: inherit; font-weight: inherit; text-align: left; }
+.docbox-app .titlebar-tab-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .titlebar-tab-close { flex: none; width: 22px; height: 22px; display: grid; place-items: center; margin-right: 5px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--db-faint); }
+.docbox-app .titlebar-tab-close:hover { background: var(--db-float); color: var(--db-ink); }
+.docbox-app .titlebar-add { flex: none; align-self: center; width: 26px; height: 26px; display: grid; place-items: center; margin: 3px 0 0 4px; padding: 0; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); }
+.docbox-app .titlebar-add:hover { background: var(--db-float); color: var(--db-ink); }
+
+/* 可拖动空白：至少留 48px，保证标签很多时也能拖动窗口 */
+.docbox-app .titlebar-drag { flex: 1 0 48px; }
+
+.docbox-app .titlebar-search { flex: 0 1 240px; min-width: 0; align-self: center; height: calc(var(--db-titlebar-h) - 12px); display: flex; align-items: center; gap: 7px; margin-right: 10px; padding: 0 8px 0 10px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-faint); font-size: var(--db-fs-small); text-align: left; }
+.docbox-app .titlebar-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .titlebar-search kbd { flex: none; padding: 0 5px; border: 1px solid var(--db-line); border-radius: 4px; font-family: inherit; font-size: var(--db-fs-caption); line-height: 16px; }
+.docbox-app .titlebar-search:hover { border-color: var(--db-float-line); color: var(--db-mute); }
+
+/* 窗口按钮：尺寸与 Windows 11 一致，字形用系统 Segoe Fluent Icons（不打包） */
+.docbox-app .titlebar-controls { flex: none; display: flex; }
+.docbox-app .titlebar-control { width: 46px; height: 100%; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--db-mute); font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; font-size: 10px; }
+.docbox-app .titlebar-control:hover { background: var(--db-float); color: var(--db-ink); }
+.docbox-app .titlebar-control.close:hover { background: var(--db-close); color: var(--db-on-acc); }
+.docbox-app .titlebar-control:focus-visible { outline-offset: -2px; }
+
+@media (max-width: 860px) {
+  .docbox-app .titlebar-search span, .docbox-app .titlebar-search kbd { display: none; }
+  .docbox-app .titlebar-search { flex: none; width: 32px; justify-content: center; padding: 0; }
+  .docbox-app .titlebar-tab.home span { display: none; }
+}
+
+/* 应用内确认框（第 12 项） */
+.docbox-app .confirm-layer { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--db-canvas) 62%, transparent); }
+.docbox-app .confirm-box { width: min(420px, 100%); padding: 18px 18px 16px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-float); box-shadow: 0 18px 48px rgb(0 0 0 / .45); }
+.docbox-app .confirm-box header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.docbox-app .confirm-box h2 { font-size: var(--db-fs-section); }
+.docbox-app .confirm-mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--db-acc-soft); color: var(--db-acc-ink); font-size: var(--db-fs-small); font-weight: 700; }
+.docbox-app .confirm-box.warning .confirm-mark { background: var(--db-warn-soft); color: var(--db-warn); }
+.docbox-app .confirm-box.error .confirm-mark { background: var(--db-bad-soft); color: var(--db-bad); }
+.docbox-app .confirm-box > p { color: var(--db-mute); font-size: var(--db-fs-body); white-space: pre-line; }
+.docbox-app .confirm-box footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.docbox-app .confirm-box .button { min-width: 76px; }
+.docbox-app .confirm-box .button.confirm-danger { border-color: var(--db-bad-soft); background: var(--db-bad-soft); color: var(--db-bad); }
+.docbox-app .confirm-box .button.confirm-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--db-bad-soft) 75%, var(--db-bad)); }
+
+/* 行内文字按钮（历史页“去设置”等） */
+.docbox-app .link-button { padding: 0; border: 0; background: transparent; color: var(--db-acc-ink); font-size: inherit; }
+.docbox-app .link-button:hover { text-decoration: underline; }
+.docbox-app .size-choice { display: flex; gap: 6px; }

@@ -1,0 +1,75 @@
+/* 文档外壳：标签页 + 模式按钮行 + 左缩略图 + 右属性面板 + 状态栏（§8.4 UI-2） */
+.docbox-app .doc-shell { height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--db-canvas); }
+
+
+.docbox-app .doc-modes { flex: none; display: flex; align-items: center; gap: 4px; min-height: 42px; padding: 6px 10px; border-bottom: 1px solid var(--db-line); background: var(--db-bg); overflow-x: auto; }
+.docbox-app .doc-mode { height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: var(--db-pill); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 500; white-space: nowrap; }
+.docbox-app .doc-mode:hover:not(:disabled) { background: var(--db-float); color: var(--db-ink); }
+.docbox-app .doc-mode.active { background: var(--db-acc-soft); color: var(--db-acc-ink); }
+.docbox-app .doc-mode:disabled { opacity: .4; }
+.docbox-app .doc-modes-sep { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--db-line); }
+/* 模式按钮行右侧：阅读工具或标注工具（由阅读器放入） */
+.docbox-app .doc-mode-tools { flex: 1; min-width: 0; display: flex; align-items: center; }
+.docbox-app .doc-mode-tools .shell-reader-tools { display: flex; align-items: center; gap: 2px; color: var(--db-mute); }
+.docbox-app .doc-mode-tools .dbx-annot-bar { flex: 1; min-width: 0; flex-wrap: nowrap; min-height: 0; padding: 0; border: 0; background: transparent; }
+.docbox-app .doc-mode-tools .dbx-annot-tool { padding: 0 7px; white-space: nowrap; }
+.docbox-app .doc-mode-tools .dbx-annot-field, .docbox-app .doc-mode-tools .dbx-annot-msg { white-space: nowrap; }
+@media (max-width: 1500px) {
+  /* 窄一些时标注工具只显示图标，名称在悬停提示里 */
+  .docbox-app .doc-mode-tools .dbx-annot-tool { width: 30px; justify-content: center; padding: 0; font-size: 0; }
+  .docbox-app .doc-mode-tools .dbx-annot-tool .db-icon { font-size: initial; }
+}
+@media (max-width: 1100px) {
+  .docbox-app .doc-mode-tools .shell-reader-tools .reader-tool.text span { display: none; }
+  .docbox-app .doc-mode-tools .shell-reader-tools .reader-tool.text[aria-pressed] span { display: inline; }
+}
+
+.docbox-app .doc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.docbox-app .doc-pages { flex: 1; min-height: 0; overflow: auto; padding: 14px var(--db-gutter); background: var(--db-bg); }
+
+.docbox-app .doc-status { flex: none; height: var(--db-status-h); display: flex; align-items: center; gap: 14px; padding: 0 12px; border-top: 1px solid var(--db-line); background: var(--db-side); color: var(--db-faint); font-size: var(--db-fs-caption); white-space: nowrap; overflow: hidden; }
+.docbox-app .doc-status-grow { flex: 1; }
+.docbox-app .doc-status-local { display: inline-flex; align-items: center; gap: 5px; }
+
+/* 外壳中的阅读器：工具栏一行，右侧属性面板 */
+.docbox-app .pdf-reader.in-shell { flex: 1; min-height: 0; }
+.docbox-app .reader-panel { width: var(--db-panel-w); flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--db-line); background: var(--db-bg); color: var(--db-mute); }
+.docbox-app .reader-panel-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; }
+.docbox-app .reader-panel-body h3 { margin: 4px 0 8px; color: var(--db-ink); font-size: var(--db-fs-section); }
+.docbox-app .reader-panel-body h3:not(:first-child) { margin-top: 20px; }
+.docbox-app .reader-panel .reader-search { width: 100%; }
+.docbox-app .reader-panel .reader-search input { flex: 1; width: auto; min-width: 0; height: var(--db-control); }
+.docbox-app .reader-find-nav { display: flex; gap: 6px; margin-top: 8px; }
+.docbox-app .reader-doc-info { margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--db-fs-small); }
+.docbox-app .reader-doc-info div { display: flex; gap: 10px; }
+.docbox-app .reader-doc-info dt { flex: none; width: 36px; color: var(--db-faint); }
+.docbox-app .reader-doc-info dd { min-width: 0; margin: 0; overflow: hidden; color: var(--db-ink); text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .reader-panel-actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--db-line); }
+.docbox-app .reader-panel .dbx-annot-panel { padding: 12px 14px; }
+
+/* 页面区右下角的翻页与缩放（设计稿的浮动条） */
+.docbox-app .reader-float { position: absolute; right: 18px; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 3px 6px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-float); color: var(--db-mute); box-shadow: 0 6px 20px rgb(0 0 0 / .4); }
+.docbox-app .reader-float .reader-tool { min-width: 28px; height: 28px; padding: 0 4px; }
+.docbox-app .reader-float .reader-page input { width: 40px; background: var(--db-bg); }
+.docbox-app .reader-float-zoom { min-width: 50px; height: 28px; padding: 0 4px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-ink); font-size: var(--db-fs-small); }
+.docbox-app .reader-float-zoom:hover { background: var(--db-bg); }
+
+/* 转换模式右栏 */
+.docbox-app .convert-panel section + section { margin-top: 16px; }
+.docbox-app .convert-panel h3 { margin: 0 0 6px; }
+.docbox-app .convert-item { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); text-align: left; }
+.docbox-app .convert-item:hover { background: var(--db-nav-on); color: var(--db-ink); }
+.docbox-app .convert-item > .db-icon { margin-top: 2px; }
+.docbox-app .convert-item span { min-width: 0; }
+.docbox-app .convert-item b { display: block; color: var(--db-ink); font-weight: 500; }
+.docbox-app .convert-item small { display: -webkit-box; overflow: hidden; color: var(--db-faint); font-size: var(--db-fs-caption); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.docbox-app .convert-note { margin-top: 16px; color: var(--db-faint); font-size: var(--db-fs-caption); }
+
+@media (max-width: 1000px) {
+  .docbox-app .reader-panel { width: 220px; }
+}
+@media (max-width: 860px) {
+  .docbox-app .pdf-reader.in-shell .reader-sidebar { display: none; }
+  .docbox-app .reader-panel { width: 200px; }
+  .docbox-app .pdf-reader.in-shell .reader-zoom-label { display: none; }
+}
