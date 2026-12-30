@@ -1,7 +1,7 @@
 {
   "name": "fnt-local-docs",
   "private": true,
-  "version": "0.7.7",
+  "version": "0.8.0",
   "description": "DocBox 纸间文档盒：开源的 Windows 文档转换、OCR 与 PDF 工具",
   "homepage": "https://docbox.fornowtoday.com",
   "repository": { "type": "git", "url": "git+https://github.com/ouonx/docbox.git" },

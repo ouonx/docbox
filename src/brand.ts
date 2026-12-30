@@ -7,7 +7,7 @@ export const BRAND = {
   website: "docbox.fornowtoday.com",
   studio: "makotou.com",
   email: "ou@makotou.com",
-  version: "0.7.7",
+  version: "0.8.0",
   copyright: "© 2026 青山又",
   license: "GPL-3.0",
   repository: "https://github.com/ouonx/docbox",

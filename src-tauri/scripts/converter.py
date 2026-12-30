@@ -1173,6 +1173,11 @@ def pdf_to_excel(source: Path, destination: Path, password: str | None, min_conf
     from openpyxl import Workbook
     from openpyxl.comments import Comment
     from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+
+    # PDF 字体缺少对应文字时会读出控制字符，写进工作表会报错；换成方框，方便核对时看到缺字
+    def clean(text: object) -> str:
+        return ILLEGAL_CHARACTERS_RE.sub("□", str(text or ""))
 
     tables: list[tuple[int, list[list[tuple[str, float]]], str]] = []
     raw_rows: list[list[object]] = [["页码", "x0", "top", "x1", "bottom", "文字", "置信度", "来源"]]
@@ -1182,14 +1187,14 @@ def pdf_to_excel(source: Path, destination: Path, password: str | None, min_conf
             progress.page("正在分析", page_number, len(document.pages))
             words = page.extract_words(use_text_flow=True, keep_blank_chars=False)
             for word in words:
-                raw_rows.append([page_number, word.get("x0"), word.get("top"), word.get("x1"), word.get("bottom"), word.get("text", ""), 1.0, "电子文字"])
+                raw_rows.append([page_number, word.get("x0"), word.get("top"), word.get("x1"), word.get("bottom"), clean(word.get("text")), 1.0, "电子文字"])
             if not words:
                 scanned_pages.append(page_number)
                 continue
             found: list[list[list[str | None]]] = []
             for settings in ({}, {"vertical_strategy": "text", "horizontal_strategy": "text", "min_words_vertical": 2, "min_words_horizontal": 1}):
                 for table in page.extract_tables(table_settings=settings):
-                    normalized = [[(cell or "").strip() for cell in row] for row in table if any((cell or "").strip() for cell in row)]
+                    normalized = [[clean(cell).strip() for cell in row] for row in table if any((cell or "").strip() for cell in row)]
                     if normalized and normalized not in found:
                         found.append(normalized)
             for table in found:
@@ -1200,7 +1205,7 @@ def pdf_to_excel(source: Path, destination: Path, password: str | None, min_conf
         for page_number, _, _, records in _ocr_pages(source, password, page_numbers=scanned_pages, destination=destination):
             for record in records:
                 box = record["box"]
-                raw_rows.append([page_number, min(point[0] for point in box), min(point[1] for point in box), max(point[0] for point in box), max(point[1] for point in box), record["text"], record["score"], "OCR"])
+                raw_rows.append([page_number, min(point[0] for point in box), min(point[1] for point in box), max(point[0] for point in box), max(point[1] for point in box), clean(record["text"]), record["score"], "OCR"])
             rows = _ocr_records_to_rows(records)
             if rows:
                 tables.append((page_number, rows, "OCR 无框表格回退"))
