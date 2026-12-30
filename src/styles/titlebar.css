@@ -44,6 +44,3 @@
 .docbox-app .confirm-box .button.confirm-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--db-bad-soft) 75%, var(--db-bad)); }
 
 /* 行内文字按钮（历史页“去设置”等） */
-.docbox-app .link-button { padding: 0; border: 0; background: transparent; color: var(--db-acc-ink); font-size: inherit; }
-.docbox-app .link-button:hover { text-decoration: underline; }
-.docbox-app .size-choice { display: flex; gap: 6px; }

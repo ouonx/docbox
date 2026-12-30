@@ -1,0 +1,85 @@
+// 全部任务、转换历史、设置、关于的文字。
+export const TASK_TEXT = {
+  title: "全部任务",
+  running: (count: number, waiting: number) => `正在处理 ${count} 个${waiting ? `，还有 ${waiting} 个等待` : ""}`,
+  look: (count: number) => `有 ${count} 个需要你看一下`,
+  waiting: (count: number) => `${count} 个等待开始`,
+  allDone: "都处理完了",
+  retry: "重试失败", clear: "清除已完成", create: "新建任务",
+  all: "全部", run: "处理中", wait: "等待", done: "完成", fail: "失败", failOrSkip: "失败或跳过",
+  empty: "还没有任务。点右上角“新建任务”开始。",
+};
+
+export const HISTORY_TEXT = {
+  title: "转换历史",
+  note: "只保存在这台电脑上，最多 500 条",
+  off: "已经关掉记录，新的转换不会留在这里",
+  toSettings: "去设置",
+  search: "搜索文件名",
+  clear: "清空",
+  clearAsk: "清空全部转换历史？只删记录，不删文件。",
+  cannotOpen: "打不开文件",
+  all: "全部", notice: "有质量提示", failed: "失败或跳过", today: "今天",
+  time: "时间", file: "文件", tool: "工具", result: "结果", quality: "质量提示",
+  done: "完成", fail: "失败", skipped: "已跳过",
+  source: "原文件", output: "结果文件", duration: "用时", pages: "页数", engine: "引擎",
+  open: "打开", reveal: "定位",
+  empty: "转换过的文件会记在这里", none: "没有符合条件的记录",
+  seconds: (value: string) => `${value} 秒`,
+  minutes: (minutes: number, seconds: number) => `${minutes} 分 ${seconds} 秒`,
+  date: (month: number, day: number) => `${month}月${day}日`,
+};
+
+export const SETTINGS_TEXT = {
+  title: "设置", note: "改完马上生效",
+  guide: "使用教程", about: "许可与关于",
+  save: "保存与命名", engines: "转换引擎", defaults: "默认处理参数", data: "帮助与本机数据", look: "字号与字体", open: "默认 PDF 打开程序",
+  folder: "默认保存位置", folderNote: "不选时，和原文件放在一起", folderEmpty: "与原文件相同位置",
+  choose: "选择", reset: "还原",
+  naming: "批量文件命名", namingNote: "{name} 是原文件名，{index} 是序号",
+  conflict: "遇到同名文件", rename: "自动重命名（推荐）", overwrite: "覆盖已有文件", skip: "跳过，不生成",
+  reveal: "完成后打开结果位置", revealNote: "关掉后只显示提示",
+  checking: "检测中", checkFailed: "检测失败", missing: "没有安装", off: "已停用", ok: "可用", taken: "被占用", broken: "需要修复",
+  redetect: "重新检测", redetectNote: "装好或卸载 Office、WPS 后点一下", lastCheck: (time: string) => `上次检测：${time}`,
+  wizard: "安装向导", wizardNote: "没有 Office 或 WPS 时，带你装一个", wizardOpen: "打开",
+  engineFor: (kind: string) => `${kind}用什么转`,
+  slidesNote: "PPT、PPTX，没有这些软件就转不了",
+  libre: "LibreOffice 位置", libreNote: "可选，装在特别的位置时才要指定", libreChoose: "选择 soffice.exe",
+  temp: "临时文件夹", tempNote: "跟着 Windows，一般不用改",
+  builtin: "PDF 处理、文字识别、网页和文本转 PDF 都已经内置，不用另外安装。",
+  ocr: "识别核对提醒线", ocrNote: "把握低于这个数时提醒你检查，推荐 80%",
+  dpi: "导出图片清晰度", dpiNote: "打印可以用 300",
+  welcome: "新手引导", welcomeNote: "再看一遍三步引导", view: "查看",
+  keep: "保留转换历史", keepNote: "关掉后不再记录新的转换",
+  clear: "清空转换历史", clearNote: (count: number) => count ? `现在有 ${count} 条。只删记录，不删文件` : "现在没有记录", clearButton: "清空历史",
+  size: "字号", sizeNote: "只改软件界面，不影响 PDF", small: "小", normal: "标准", large: "大",
+  font: "中文字体", fontNote: "生僻字会用微软雅黑显示", round: "字写圆黑", system: "微软雅黑",
+};
+
+export const DEFAULT_APP_TEXT = {
+  title: "用 DocBox 打开 PDF",
+  isDefault: "双击 PDF 就会在 DocBox 里打开",
+  pending: "还差一步：在 Windows 的“默认应用”里选 DocBox",
+  idle: "打开后会跳到 Windows 的“默认应用”，要你自己选一次",
+  stale: "软件换过位置，关掉再打开一次就好",
+  desktopOnly: "装好的软件里才能用",
+  goWindows: "打开 Windows 设置",
+  how: "在 Windows 里怎么选",
+};
+
+export const ABOUT_TEXT = {
+  version: (value: string) => `版本 ${value}`,
+  site: "官网", source: "源代码", studio: "工作室", contact: "联系",
+  license: "开源许可证",
+  licenseText: [
+    "DocBox 是自由软件，按 GNU 通用公共许可证第 3 版（GPL-3.0）发布。个人和单位都可以免费使用，包括商业用途。",
+    "你可以查看、修改和再发布它的代码。发布原版或修改版时，要沿用同一许可证，并提供对应的源代码。",
+    "“DocBox”“纸间文档盒”名称和盒子标志不随代码授权。发布修改版时请换用自己的名称和图标，具体见源代码仓库里的 TRADEMARKS.md。",
+    "本软件不附带任何担保，转换结果请自行核对。许可证全文见源代码仓库里的 LICENSE。",
+  ],
+  parts: "第三方组件",
+  partsText: "软件使用的第三方组件分别遵循各自的许可证，清单和全文在安装目录的 fnt-converter\\licenses 文件夹里。",
+  signStudio: "工作室",
+  signLabel: "青山又工作室，点一下重写签名",
+  signTip: "再写一遍",
+};

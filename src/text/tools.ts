@@ -1,0 +1,113 @@
+// 工具页、任务列表和各工具设置的文字。
+import type { ToolId } from "../product";
+
+/** 工具页标题旁边的一句话。 */
+export const TOOL_LINE: Record<ToolId, string> = {
+  "mixed-pdf": "Word、PPT、Excel、网页和图片都能放，合成一个 PDF",
+  "batch-pdf": "整个文件夹一起转，每个文件单独看结果",
+  "word-pdf": "用电脑上的 Office 或 WPS，版式和原文件一致",
+  "ppt-pdf": "用电脑上的 PowerPoint 或 WPS 演示",
+  "sheet-pdf": "用电脑上的 Excel 或 WPS 表格",
+  "text-pdf": "标题、列表、表格和代码块都会排好版",
+  "html-pdf": "保留网页排版和图片，不运行页面脚本",
+  "images-pdf": "按列表顺序合成一个 PDF",
+  "scan-pdf": "把照片变成灰度清晰的扫描件",
+  "pdf-word": "尽量还原版式，扫描页会自动识别文字",
+  "pdf-excel": "识别有框和无框的表格",
+  "pdf-ppt": "每页生成一张和原页一样的幻灯片",
+  "pdf-text": "只取文字",
+  "pdf-markdown": "方便整理和再编辑",
+  "pdf-images": "一页一张 PNG，自动打包",
+  "ocr-text": "离线识别中文和英文",
+  "ocr-markdown": "识别后带简单排版，记事本也能打开",
+  "ocr-word": "把图片或扫描件变成能改的文档",
+  "ocr-searchable": "页面不变，加上可以搜索和复制的文字",
+  "read-pdf": "看、找、批注、打印",
+  "merge-pdf": "按列表顺序合成一个 PDF",
+  "split-pdf": "按页数拆开，打包成 ZIP",
+  "organize-pdf": "点一页选中，再旋转、复制或删除，拖动可以换顺序",
+  "compress-pdf": "让文件变小，方便发送",
+  "stamp-pdf": "添加文字、图片水印，也可以加页码",
+  "encrypt-pdf": "打开文件时要输入密码",
+  "decrypt-pdf": "知道密码时，存一份不用密码的",
+};
+
+export const TOOL_TEXT = {
+  addFolder: "添加文件夹",
+  addFile: "添加文件",
+  dropHere: "把文件拖到这里",
+  dropMore: "拖到这里继续添加",
+  letGo: "松手就放进来",
+  accepts: (list: string) => `支持：${list}`,
+  or: "或者",
+  pick: "选择文件",
+  rejected: (kind: string) => `这里放不了${kind ? ` ${kind} ` : "这种"}文件`,
+  partly: (count: number) => `有 ${count} 个文件这里用不了，没有放进来`,
+  settings: "处理设置",
+  convertSettings: "转换设置",
+  saveTo: "保存到：",
+  sameFolder: "与原文件相同位置",
+  askWhenStart: "开始时选择",
+  change: "更改",
+  restore: "还原",
+  restoreHint: "改回与原文件相同位置",
+  pause: "暂停", resume: "继续", cancel: "取消",
+  start: "开始",
+  startCount: (count: number) => `开始（${count} 个文件）`,
+  running: (percent: number) => `正在处理 ${percent}%`,
+  needFile: "先放文件进来",
+  needPassword: "先填密码",
+  needStamp: "先填水印文字，或者打开页码",
+  done: (done: number, all: number) => `${done} / ${all} 完成`,
+  attention: (count: number) => `，${count} 个需要你看一下`,
+  colFile: "文件", colPages: "页数", colTool: "工具", colStatus: "状态", colAction: "操作",
+  pages: (count: number) => `${count} 页`,
+  up: "上移", down: "下移",
+};
+
+export const JOB_TEXT = {
+  waiting: "等待", paused: "已暂停", completed: "完成", failed: "失败", cancelled: "已取消", skipped: "已跳过",
+  completedOcr: "完成，含识别页",
+  unfit: "格式不对", unfitTip: "这个工具不支持这种格式",
+  needPassword: "需要密码",
+  preview: "预览", open: "打开", retry: "重试", remove: "移除", cancel: "取消", go: "去开始", unlock: "输入密码",
+};
+
+export const SETTING_TEXT = {
+  order: "按左边的顺序合成一个文件。指到文件上，可以上移或下移。",
+  engine: "转换引擎",
+  engineWait: "正在看这台电脑上有什么…",
+  engineUnknown: "没检测到结果，转换时会自动选择。",
+  engineWill: (name: string) => `会用这台电脑上的 ${name}，和原文件版式一致。`,
+  engineSimple: "没找到 Office 或 WPS，会用内置的简易版式，可能和原文件有些不同。",
+  engineNone: "这台电脑上没有能打开它的软件，装一个免费的 WPS 就行。",
+  engineSome: "没有 Office 或 WPS 时，PPT 和旧格式转不了，其他文件用简易版式。",
+  engineInstall: "怎么装",
+  engineSettings: "引擎设置",
+  engineCannot: "转不了",
+  naming: "文件命名", namingNote: "{name} 是原文件名，{index} 是序号。",
+  split: "每个文件几页", splitNote: "填 1 就是一页一个文件。",
+  dpi: "清晰度", dpiNote: "打印可以用 300，数值越高文件越大。",
+  ocr: "核对提醒线", ocrNote: "识别把握低于这个数，会提醒你检查。能认中文和英文。",
+  mergeLines: "合并成段落", mergeLinesNote: "把同一段的几行连起来",
+  compress: "压缩档位", gray: "图片转为灰度", grayNote: "文字和线条颜色不变",
+  newPassword: "设置密码", newPasswordHint: "打开文件时要输入", newPasswordNote: "请记好，忘了就打不开。",
+  oldPassword: "原密码", oldPasswordHint: "这个文件的密码",
+  conflict: "同名文件", conflictRename: "自动重命名", conflictOverwrite: "覆盖已有文件", conflictSkip: "跳过，不生成",
+  wordMode: "还原方式", wordLayout: "保留版式（推荐）", wordText: "只要文字，方便编辑",
+  wordTextNote: "只留文字，图片、表格框线和版式会省略。",
+  wordOcr: "自动识别扫描页", wordOcrNote: "关掉会跳过扫描页，转得更快",
+};
+
+/** 结果可能有偏差的工具，在设置里先说一声。 */
+export const TOOL_CAUTION: Partial<Record<ToolId, string>> = {
+  "pdf-word": "多栏和复杂排版可能有偏差，转完看一眼。",
+  "pdf-excel": "合并单元格容易认错，转完核对一下。",
+  "pdf-ppt": "幻灯片是整页图片，里面的字不能单独改。",
+  "ocr-text": "识别可能有错字，拿不准的地方会标出来。",
+  "ocr-markdown": "识别可能有错字，拿不准的地方会标出来。",
+  "ocr-word": "识别可能有错字，拿不准的地方会标出来。",
+  "ocr-searchable": "复制出来的字来自识别，可能有错字。",
+};
+
+export const ENGINE_CHOICE = { auto: "自动选择（推荐）", office: "优先 Microsoft Office", wps: "优先 WPS", libreoffice: "优先 LibreOffice", builtin: "只用内置版式" } as const;

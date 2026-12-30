@@ -3,20 +3,6 @@
 .docbox-app .text-link:hover:not(:disabled) { text-decoration: underline; }
 .docbox-app .text-link:disabled { color: var(--db-faint); }
 
-.docbox-app .home-section { margin-top: 22px; }
-.docbox-app .home-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.docbox-app .home-section-head > span { color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .home-empty { color: var(--db-faint); font-size: var(--db-fs-small); }
-.docbox-app .recent-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.docbox-app .recent-file { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px; overflow: hidden; border: 1px solid var(--db-line); border-radius: var(--db-r); background: transparent; text-align: left; }
-.docbox-app .recent-file:hover { border-color: var(--db-float-line); background: var(--db-side); }
-.docbox-app .recent-paper { height: 96px; display: flex; flex-direction: column; justify-content: center; gap: 5px; margin-bottom: 8px; padding: 0 calc(50% - 22px); background-color: var(--db-canvas); background-image: linear-gradient(var(--db-paper), var(--db-paper)); background-position: center; background-size: 62px 82px; background-repeat: no-repeat; }
-.docbox-app .recent-paper i { height: 4px; border-radius: 99px; background: #c9c7bf; }
-.docbox-app .recent-paper i:nth-child(1) { width: 70%; height: 5px; background: #8f8d86; }
-.docbox-app .recent-paper i:nth-child(3) { width: 85%; }
-.docbox-app .recent-file b, .docbox-app .recent-file small { padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .recent-file b { color: var(--db-ink); font-size: var(--db-fs-small); font-weight: 500; }
-.docbox-app .recent-file small { color: var(--db-faint); font-size: var(--db-fs-caption); }
 
 .docbox-app .mini-tool-icon { flex: none; display: grid; place-items: center; color: var(--db-mute); }
 
@@ -42,5 +28,3 @@
 .docbox-app .quick-tool.locked b { color: var(--db-faint); }
 .docbox-app .quick-tool.locked small { display: block; color: var(--db-warn); font-size: var(--db-fs-caption); }
 
-.docbox-app .recent-paper.has-thumb { align-items: center; padding: 0; background-image: none; }
-.docbox-app .recent-paper.has-thumb img { display: block; width: 62px; max-height: 88px; object-fit: contain; object-position: top; background: var(--db-paper); box-shadow: 0 1px 6px rgb(0 0 0 / .4); }

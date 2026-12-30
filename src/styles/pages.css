@@ -1,113 +1,72 @@
-/* 全部任务、转换历史、设置、使用教程、关于、欢迎弹窗 */
-.docbox-app .batch-page, .docbox-app .history-page, .docbox-app .settings-page, .docbox-app .guide-page, .docbox-app .about-page { max-width: 1080px; margin: 0 auto; }
-
-/* 全部任务 */
-.docbox-app .batch-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
-.docbox-app .batch-summary article { padding: 10px 12px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
-.docbox-app .batch-summary span { display: block; color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .batch-summary b { display: block; color: var(--db-ink); font-size: 18px; font-weight: 600; }
-.docbox-app .batch-summary .processing b { color: var(--db-acc-ink); }
-.docbox-app .batch-summary .success b { color: var(--db-ok); }
-.docbox-app .batch-summary .danger b { color: var(--db-bad); }
-.docbox-app .batch-center { border: 1px solid var(--db-line); border-radius: var(--db-r); }
-.docbox-app .batch-center > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--db-line); }
-.docbox-app .batch-center > header p { color: var(--db-faint); font-size: var(--db-fs-small); }
-.docbox-app .batch-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.docbox-app .batch-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 24px; color: var(--db-faint); text-align: center; }
-.docbox-app .batch-empty p { font-size: var(--db-fs-small); margin-bottom: 8px; }
-.docbox-app .global-task-list { display: flex; flex-direction: column; }
-.docbox-app .global-task-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 150px auto; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--db-line); }
-.docbox-app .global-task-row:last-child { border-bottom: 0; }
-.docbox-app .global-task-type { height: 26px; padding: 0; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-faint); font-size: var(--db-fs-caption); font-weight: 600; }
-.docbox-app .global-task-info { min-width: 0; }
-.docbox-app .global-task-info > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.docbox-app .global-task-info b { overflow: hidden; color: var(--db-ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .global-task-info > div > span { flex: none; color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .global-task-info > small { display: block; overflow: hidden; color: var(--db-faint); font-size: var(--db-fs-caption); text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .global-task-info > p { color: var(--db-mute); font-size: var(--db-fs-small); }
-.docbox-app .global-output { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .global-task-state b { display: block; color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 500; }
-.docbox-app .global-task-state > div { height: 4px; margin: 4px 0 2px; overflow: hidden; border-radius: 99px; background: var(--db-line); }
-.docbox-app .global-task-state > div > i { display: block; height: 100%; background: var(--db-acc); }
-.docbox-app .global-task-row.status-completed .global-task-state > div > i { background: var(--db-ok); }
-.docbox-app .global-task-row.status-failed .global-task-state > div > i { min-width: 100%; background: var(--db-bad); }
-.docbox-app .global-task-row.status-completed .global-task-state b { color: var(--db-ok); }
-.docbox-app .global-task-row.status-failed .global-task-state b { color: var(--db-bad); }
-.docbox-app .global-task-state small { color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .global-task-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
-.docbox-app .global-task-actions button { height: 24px; padding: 0 7px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-acc-ink); font-size: var(--db-fs-small); }
-.docbox-app .global-task-actions button:hover:not(:disabled) { background: var(--db-float); }
-.docbox-app .global-task-actions button.delete { color: var(--db-mute); }
-.docbox-app .global-task-actions button.delete:hover:not(:disabled) { color: var(--db-bad); }
-.docbox-app .global-task-actions button:disabled { opacity: .4; }
-
-/* 列表页通用头部、筛选 */
-.docbox-app .list-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.docbox-app .list-head > div:first-child { display: flex; align-items: baseline; gap: 12px; }
-.docbox-app .list-head p { color: var(--db-faint); font-size: var(--db-fs-small); }
-.docbox-app .list-search { width: 220px; height: var(--db-control); display: flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-faint); }
-.docbox-app .list-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--db-ink); outline: none; }
-.docbox-app .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.docbox-app .chip { height: 26px; padding: 0 10px; border: 1px solid var(--db-line); border-radius: var(--db-pill); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); }
+/* 全部任务、转换历史、设置、使用教程、关于 */
+.docbox-app .guide-page { max-width: 1080px; margin: 0 auto; }
+.docbox-app .list-page { max-width: 1480px; margin: 0 auto; }
+.docbox-app .list-none { padding: 56px 16px; border: 1px solid var(--db-line); border-radius: var(--db-r); color: var(--db-mute); text-align: center; }
+.docbox-app .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.docbox-app .chip { min-height: 28px; padding: 0 12px; border: 1px solid var(--db-line); border-radius: var(--db-pill); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 500; }
 .docbox-app .chip:hover { color: var(--db-ink); }
-.docbox-app .chip.active { border-color: transparent; background: var(--db-nav-on); color: var(--db-ink); }
+.docbox-app .chip.bad:not(.active) { color: var(--db-bad); }
+.docbox-app .chip.active { background: var(--db-nav-on); color: var(--db-ink); }
+.docbox-app .list-search { width: 220px; height: var(--db-control); display: flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-mute); }
+.docbox-app .list-search:focus-within { border-color: var(--db-acc); }
+.docbox-app .list-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--db-ink); outline: none; }
 .docbox-app .tag { display: inline-block; padding: 0 8px; border-radius: var(--db-pill); font-size: var(--db-fs-caption); font-style: normal; font-weight: 500; line-height: 20px; white-space: nowrap; }
 .docbox-app .tag.ok { background: var(--db-ok-soft); color: var(--db-ok); }
 .docbox-app .tag.bad { background: var(--db-bad-soft); color: var(--db-bad); }
 .docbox-app .tag.warn { background: var(--db-warn-soft); color: var(--db-warn); }
 .docbox-app .tag.skipped { background: var(--db-float); color: var(--db-faint); }
 
-/* 转换历史：表格 + 右侧详情 */
-.docbox-app .history-page { max-width: 1280px; }
-.docbox-app .history-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--db-panel-w); gap: 14px; align-items: start; }
-.docbox-app .history-table { min-width: 0; border: 1px solid var(--db-line); border-radius: var(--db-r); overflow: hidden; }
-.docbox-app .history-row { width: 100%; display: grid; grid-template-columns: 80px minmax(0, 1fr) 120px 80px minmax(0, 140px); align-items: center; gap: 12px; min-height: var(--db-row); padding: 0 14px; border: 0; border-bottom: 1px solid var(--db-line); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); text-align: left; }
-.docbox-app .history-row:last-child { border-bottom: 0; }
-.docbox-app .history-row.head { min-height: 32px; color: var(--db-faint); font-size: var(--db-fs-caption); font-weight: 500; }
-.docbox-app button.history-row:hover { background: var(--db-side); }
-.docbox-app .history-row.selected { background: var(--db-acc-soft); }
-.docbox-app .history-file { min-width: 0; display: flex; align-items: center; gap: 8px; }
-.docbox-app .history-file b { min-width: 0; overflow: hidden; color: var(--db-ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .history-notice { min-width: 0; overflow: hidden; }
-.docbox-app .history-tool { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .history-none { padding: 16px 14px; }
-.docbox-app .history-detail { position: sticky; top: 0; padding: 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
-.docbox-app .history-detail h3 { margin-bottom: 10px; overflow-wrap: anywhere; }
-.docbox-app .kv { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: var(--db-fs-small); }
-.docbox-app .kv dt { color: var(--db-faint); }
-.docbox-app .kv dd { margin: 0; color: var(--db-ink); overflow-wrap: anywhere; }
+/* 转换历史：左表右详情 */
+.docbox-app .history-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--db-panel-w); gap: 14px; align-items: start; }
+.docbox-app .history-rows .list-row { width: 100%; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 116px) 56px minmax(0, 110px); padding-right: 14px; border-width: 1px 0 0; border-style: solid; border-color: var(--db-line); text-align: left; }
+.docbox-app .history-rows .list-row:not(.head, .selected) { background: none; }
+.docbox-app .history-rows .list-row:first-child { border-top: 0; }
+.docbox-app .history-rows button.list-row:not(.selected):hover { background: color-mix(in srgb, var(--db-float) 45%, transparent); }
+.docbox-app .history-rows .list-row:focus-visible { outline-offset: -2px; }
+.docbox-app .history-detail { position: sticky; top: 0; padding: 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
+.docbox-app .history-detail h2 { margin-bottom: 12px; overflow-wrap: anywhere; }
+.docbox-app .history-detail dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: var(--db-fs-small); }
+.docbox-app .history-detail dt { color: var(--db-mute); }
+.docbox-app .history-detail dd { margin: 0; overflow-wrap: anywhere; }
 .docbox-app .history-detail .quality-notices { margin-top: 12px; }
-.docbox-app .history-detail-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.docbox-app .history-actions { display: flex; gap: 8px; margin-top: 16px; }
 
-/* 设置：左侧分类 + 右侧逐行设置 */
-.docbox-app .settings-page { max-width: 1080px; }
-.docbox-app .settings-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: start; }
-.docbox-app .settings-nav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 1px; }
-.docbox-app .settings-nav button { height: var(--db-nav-row); padding: 0 10px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); text-align: left; }
-.docbox-app .settings-nav-sep { height: 1px; margin: 6px 10px; background: var(--db-line); }
-.docbox-app .settings-nav button:hover { background: var(--db-nav-on); color: var(--db-ink); }
-.docbox-app .settings-grid { display: flex; flex-direction: column; gap: 12px; }
-.docbox-app .settings-section { padding: 14px 16px 16px; border: 1px solid var(--db-line); border-radius: var(--db-r); scroll-margin-top: 12px; }
-.docbox-app .settings-section > header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
-.docbox-app .settings-section > header > span { flex: none; color: var(--db-faint); font-size: var(--db-fs-caption); font-weight: 600; line-height: 20px; }
-.docbox-app .settings-section header p { margin-top: 2px; color: var(--db-faint); font-size: var(--db-fs-small); }
-/* 每个设置项：左边名称与说明，右边控件 */
-.docbox-app .settings-section .field { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 16px; row-gap: 2px; align-items: center; margin-top: 0; padding: 10px 0; border-top: 1px solid var(--db-line); }
-.docbox-app .settings-section .field > span { grid-column: 1; color: var(--db-ink); font-size: var(--db-fs-body); }
-.docbox-app .settings-section .field > small { grid-column: 1; }
-.docbox-app .settings-section .field > :not(span):not(small) { grid-column: 2; grid-row: 1 / span 2; }
-.docbox-app .settings-section .check-field { margin-top: 0; padding: 10px 0; border-top: 1px solid var(--db-line); }
-.docbox-app .settings-action-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--db-line); }
-.docbox-app .settings-action-row > div { min-width: 0; }
-.docbox-app .settings-action-row b { display: block; color: var(--db-ink); font-weight: 500; }
-.docbox-app .settings-action-row small { display: block; color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .engine-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 16px; margin: 6px 0 4px; }
-.docbox-app .engine-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; border-bottom: 1px solid var(--db-line); color: var(--db-mute); font-size: var(--db-fs-small); }
-.docbox-app .engine-row b { font-weight: 500; }
-.docbox-app .engine-row.tone-ok b { color: var(--db-ok); }
-.docbox-app .engine-row.tone-missing b { color: var(--db-faint); }
-.docbox-app .engine-row.tone-pending b { color: var(--db-acc-ink); }
-.docbox-app .engine-row.tone-warn b { color: var(--db-warn); }
+/* 设置：左边分类，右边每行左说明右控件 */
+.docbox-app .settings-page { flex: 1; min-height: 0; width: 100%; max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; }
+.docbox-app .settings-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 24px; }
+.docbox-app .settings-nav { display: flex; flex-direction: column; gap: 2px; }
+.docbox-app .settings-nav button { flex: none; min-height: var(--db-nav-row); padding: 0 10px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); text-align: left; white-space: nowrap; }
+.docbox-app .settings-nav button:hover { color: var(--db-ink); }
+.docbox-app .settings-nav button.active { background: var(--db-nav-on); color: var(--db-ink); font-weight: 500; }
+.docbox-app .settings-nav hr { width: calc(100% - 20px); margin: 8px 10px; border: 0; border-top: 1px solid var(--db-line); }
+.docbox-app .settings-scroll { min-height: 0; overflow-y: auto; padding-right: 10px; }
+.docbox-app .setting-block { padding-bottom: 28px; }
+.docbox-app .setting-block > h2 { padding-bottom: 10px; font-size: calc(var(--db-fs-section) + 1px); }
+.docbox-app .setting-row { min-height: 56px; display: flex; align-items: center; gap: 24px; padding: 9px 0; border-top: 1px solid var(--db-line); }
+.docbox-app label.setting-row { cursor: pointer; }
+.docbox-app .setting-name { flex: 1; min-width: 0; }
+.docbox-app .setting-name b { display: block; font-weight: 500; }
+.docbox-app .setting-name small { display: block; margin-top: 1px; color: var(--db-mute); font-size: var(--db-fs-small); overflow-wrap: anywhere; }
+.docbox-app .setting-control { flex: 0 1 280px; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.docbox-app .setting-control > .button { flex: none; }
+.docbox-app .setting-control > :is(select, .control), .docbox-app .setting-value { width: 100%; min-width: 0; height: var(--db-control); padding: 0 9px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-ink); }
+.docbox-app .setting-control > :is(select, .control):focus { border-color: var(--db-acc); outline: none; }
+.docbox-app .setting-value { overflow: hidden; color: var(--db-mute); line-height: calc(var(--db-control) - 2px); text-overflow: ellipsis; white-space: nowrap; }
+.docbox-app .setting-foot { padding: 12px 0; border-top: 1px solid var(--db-line); color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 99px; background: var(--db-float-line); cursor: pointer; transition: background-color .15s; }
+.docbox-app .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--db-ink); transition: translate .15s var(--db-ease); }
+.docbox-app .switch:checked { background: var(--db-acc); }
+.docbox-app .switch:checked::after { translate: 16px 0; }
+.docbox-app .switch:disabled { opacity: .45; cursor: not-allowed; }
+.docbox-app .segments { display: flex; padding: 3px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
+.docbox-app .segments button { min-height: 26px; padding: 0 14px; border: 0; border-radius: 5px; background: transparent; color: var(--db-mute); white-space: nowrap; }
+.docbox-app .segments button:hover { color: var(--db-ink); }
+.docbox-app .segments button.active { background: var(--db-nav-on); color: var(--db-ink); }
+.docbox-app .engine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 28px; margin: 0; padding: 0; list-style: none; }
+.docbox-app .engine-grid li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; border-top: 1px solid var(--db-line); }
+.docbox-app .engine-grid b { color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 400; }
+.docbox-app .engine-grid b.ok { color: var(--db-ok); }
+.docbox-app .engine-grid b.warn { color: var(--db-warn); }
 .docbox-app .engine-advice { display: grid; gap: 8px; margin-top: 12px; }
 .docbox-app .engine-advice-item { padding: 10px 12px; border-radius: var(--db-rs); background: var(--db-side); }
 .docbox-app .engine-advice-item.tone-warn { background: var(--db-warn-soft); }
@@ -115,15 +74,47 @@
 .docbox-app .engine-advice-item.tone-warn b { color: var(--db-warn); }
 .docbox-app .engine-advice-item p { margin-top: 3px; color: var(--db-mute); font-size: var(--db-fs-caption); line-height: 1.6; }
 .docbox-app .engine-advice-item small { display: block; margin-top: 4px; overflow: hidden; color: var(--db-faint); font-size: var(--db-fs-caption); text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .resource-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--db-line); }
-.docbox-app .resource-setting > div:first-child { min-width: 0; }
-.docbox-app .resource-setting > div:last-child { flex: none; display: flex; gap: 6px; }
-.docbox-app .resource-setting span { display: block; color: var(--db-mute); font-size: var(--db-fs-small); }
-.docbox-app .resource-setting b { display: block; color: var(--db-ink); font-weight: 500; }
-.docbox-app .resource-setting small { display: block; color: var(--db-faint); font-size: var(--db-fs-caption); overflow-wrap: anywhere; }
-.docbox-app .built-in-note { margin-top: 12px; padding: 10px 12px; border-radius: var(--db-rs); background: var(--db-side); }
-.docbox-app .built-in-note b { color: var(--db-ink); font-size: var(--db-fs-small); font-weight: 500; }
-.docbox-app .built-in-note p { margin-top: 2px; color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .engine-grid + .engine-advice { margin: 4px 0 12px; }
+
+/* 关于 */
+.docbox-app .about-page { width: min(100%, 640px); min-height: 100%; margin: 0 auto; padding-top: 18px; display: flex; flex-direction: column; }
+.docbox-app .about-page > header { display: flex; align-items: center; gap: 18px; }
+.docbox-app .about-page .lid-box { width: 52px; height: 55px; }
+.docbox-app .about-page header > div { flex: 1; }
+.docbox-app .about-page h1 { font-size: 24px; line-height: 1.25; }
+.docbox-app .about-page :is(header p, header span, dt) { color: var(--db-mute); }
+.docbox-app .about-page header span { font-size: var(--db-fs-small); }
+.docbox-app .about-page dl { margin: 28px 0 0; border-top: 1px solid var(--db-line); }
+.docbox-app .about-page dl > div { min-height: 42px; display: flex; align-items: center; border-bottom: 1px solid var(--db-line); }
+.docbox-app .about-page dt { width: 110px; }
+.docbox-app .about-page dd { margin: 0; }
+.docbox-app .about-page .text-link { min-height: 28px; display: inline-flex; align-items: center; gap: 8px; font-size: var(--db-fs-body); }
+.docbox-app .about-page .text-link svg { width: 16px; height: 16px; fill: currentColor; }
+.docbox-app .about-page h2 { margin: 26px 0 8px; }
+.docbox-app .about-page > p { color: var(--db-mute); line-height: 1.75; }
+.docbox-app .about-page > p + p { margin-top: 4px; }
+.docbox-app .about-page footer { margin-top: auto; padding-top: 28px; }
+.docbox-app .about-page footer > small { display: block; margin-top: 8px; color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .signature { display: flex; align-items: flex-end; gap: 12px; padding: 0; border: 0; background: none; color: var(--db-paper); font-size: 15px; }
+.docbox-app .signature svg { width: 172px; height: auto; overflow: visible; }
+.docbox-app .signature .ink { fill: currentColor; stroke: currentColor; stroke-width: 12; stroke-linejoin: round; }
+.docbox-app .signature mask path { fill: none; stroke: #fff; stroke-width: 46; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; }
+.docbox-app .signature span { padding-bottom: 9px; }
+
+@media (max-width: 860px) {
+  .docbox-app .history-grid { grid-template-columns: 1fr; }
+  .docbox-app .history-rows .list-row { grid-template-columns: 56px minmax(0, 1fr) 56px; }
+  .docbox-app .history-rows .list-row > :is(:nth-child(3), :nth-child(5)) { display: none; }
+  .docbox-app .settings-page { height: 100%; }
+  .docbox-app .settings-layout { display: flex; flex-direction: column; gap: 12px; }
+  .docbox-app .settings-nav { flex: none; flex-flow: row wrap; }
+  .docbox-app .settings-nav hr { display: none; }
+  .docbox-app .settings-scroll { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docbox-app :is(.tool-drop *, .switch, .switch::after, .job-status em) { transition-duration: .01s; }
+  .docbox-app .tick.fresh path { animation: none; }
+}
 
 /* 使用教程：转换引擎放首位（一键检测 + 结果 + 建议） */
 .docbox-app .guide-engine-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; padding: 20px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
@@ -162,33 +153,6 @@
 @media (max-width: 900px) {
   .docbox-app .guide-engine-hero { grid-template-columns: 1fr; }
   .docbox-app .guide-engine-order { grid-template-columns: 1fr 1fr; }
-}
-
-/* 关于 */
-.docbox-app .about-hero { padding: 20px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
-.docbox-app .about-hero .fnt-mark { margin-bottom: 14px; }
-.docbox-app .about-hero h1 { font-size: 20px; }
-.docbox-app .about-hero > p:not(.eyebrow) { margin-top: 4px; color: var(--db-mute); }
-.docbox-app .about-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.docbox-app .about-meta span, .docbox-app .about-meta button { padding: 2px 10px; border: 1px solid var(--db-line); border-radius: var(--db-pill); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); }
-.docbox-app .about-meta button { color: var(--db-acc-ink); }
-.docbox-app .about-meta button:hover { background: var(--db-float); }
-.docbox-app .legal-card { margin-top: 12px; padding: 16px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
-.docbox-app .legal-card h2 { margin-bottom: 6px; }
-.docbox-app .legal-card p { margin-top: 6px; color: var(--db-mute); font-size: var(--db-fs-small); line-height: 1.7; }
-.docbox-app .legal-card p b { color: var(--db-ink); font-weight: 500; }
-.docbox-app .legal-card.quiet { background: var(--db-side); }
-
-
-@media (max-width: 860px) {
-  .docbox-app .batch-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .docbox-app .global-task-row { grid-template-columns: 32px minmax(0, 1fr) auto; }
-  .docbox-app .global-task-actions { grid-column: 2 / -1; justify-content: flex-start; }
-  .docbox-app .settings-layout { grid-template-columns: 1fr; }
-  .docbox-app .settings-nav { display: none; }
-  .docbox-app .history-layout { grid-template-columns: 1fr; }
-  .docbox-app .history-row { grid-template-columns: 70px minmax(0, 1fr) 70px; }
-  .docbox-app .history-notice, .docbox-app .history-tool { display: none; }
 }
 
 /* 默认 PDF 打开程序的设置步骤示意 */

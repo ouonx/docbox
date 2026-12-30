@@ -14,10 +14,10 @@ export function commandResult(value: CommandResult) {
 export type CompressLevel = "lossless" | "high" | "balanced" | "smallest";
 export type CompressReport = { destination: string; inputBytes: number; outputBytes: number; keptOriginal: boolean; imagesRecompressed: number };
 export const COMPRESS_LEVELS: { id: CompressLevel; label: string; hint: string }[] = [
-  { id: "lossless", label: "无损优化", hint: "不改动图片，只清理冗余并重新压缩数据流；画质完全不变，体积降幅通常较小。" },
-  { id: "high", label: "高质量（150 DPI）", hint: "图片最高保留 150 DPI，适合需要打印的文档。" },
-  { id: "balanced", label: "均衡（110 DPI，推荐）", hint: "图片最高保留 110 DPI，屏幕阅读清晰，扫描件体积明显下降。" },
-  { id: "smallest", label: "最小（72 DPI）", hint: "图片降到 72 DPI 并加大 JPEG 压缩，体积最小；小字可能变模糊，适合传阅预览。" },
+  { id: "lossless", label: "无损优化", hint: "图片不动，画质完全不变，变小得不多。" },
+  { id: "high", label: "高质量（150 DPI）", hint: "还要打印的文档选这个。" },
+  { id: "balanced", label: "均衡（110 DPI，推荐）", hint: "屏幕上看很清楚，扫描件会明显变小。" },
+  { id: "smallest", label: "最小（72 DPI）", hint: "文件最小，小字可能变模糊。" },
 ];
 
 export function formatBytes(bytes: number) {
@@ -51,17 +51,6 @@ export const PER_FILE: Partial<Record<ToolId, { suffix: string; extension: strin
   "stamp-pdf": { suffix: "_水印页码", extension: "pdf", done: "水印页码完成", engine: "内置" },
   "encrypt-pdf": { suffix: "_加密", extension: "pdf", done: "已加密", engine: "内置" },
   "decrypt-pdf": { suffix: "_解密", extension: "pdf", done: "已解密", engine: "内置" },
-};
-
-/** 设置面板里的只读说明与质量提示（与转换器返回的提示一致）。 */
-export const TOOL_NOTES: Partial<Record<ToolId, { notice?: string; ocr?: boolean; scan?: boolean }>> = {
-  "pdf-word": { notice: "版式还原是近似结果，多栏和复杂定位可能有偏差。", ocr: true, scan: true },
-  "pdf-excel": { notice: "表格按线条和对齐识别，请检查合并单元格和低置信度批注。", ocr: true },
-  "pdf-ppt": { notice: "每页生成一张图片幻灯片，元素不能单独编辑。" },
-  "ocr-text": { notice: "OCR 可能有错字，低于提醒线的内容会标出来。", ocr: true },
-  "ocr-markdown": { notice: "OCR 可能有错字，低于提醒线的内容会标出来。", ocr: true },
-  "ocr-word": { notice: "OCR 可能有错字，低于提醒线的内容会标出来。", ocr: true },
-  "ocr-searchable": { notice: "隐藏文字层来自 OCR，复制出的文字可能有错字。", ocr: true },
 };
 
 export const TO_PDF_TOOLS = new Set<ToolId>(["mixed-pdf", "batch-pdf", "word-pdf", "ppt-pdf", "sheet-pdf"]);

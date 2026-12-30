@@ -46,9 +46,9 @@ struct BuildIdentity {
 fn build_identity() -> BuildIdentity {
     BuildIdentity {
         product: "DocBox 纸间文档盒",
-        owner: "FNT",
-        website: "https://www.fornowtoday.com",
-        contact: "ouo@fornowtoday.com",
+        owner: "青山又",
+        website: "https://docbox.fornowtoday.com",
+        contact: "ou@makotou.com",
         version: env!("CARGO_PKG_VERSION"),
         build_id: "DOCBOX-CN-2026-04",
         license: "GPL-3.0-only",
@@ -95,6 +95,18 @@ fn reveal_path(path: String) -> Result<(), String> {
         .spawn()
         .map_err(|error| format!("无法打开结果位置：{error}"))?;
     Ok(())
+}
+
+/// 用系统默认程序打开转换结果。只认 DocBox 会生成的文件类型和文件夹，不会运行程序。
+#[tauri::command]
+fn open_result(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let target = PathBuf::from(&path);
+    if !target.exists() { return Err("文件不存在，可能已被移动或删除".into()); }
+    let known = target.extension().and_then(|value| value.to_str()).map(|value| value.to_ascii_lowercase())
+        .is_some_and(|value| ["pdf", "docx", "xlsx", "pptx", "txt", "md", "png", "jpg", "zip"].contains(&value.as_str()));
+    if !target.is_dir() && !known { return Err("这种文件请到所在文件夹里打开".into()); }
+    app.opener().open_path(path, None::<&str>).map_err(|error| format!("打不开这个文件：{error}"))
 }
 
 fn collect_supported_files(directory: &Path, files: &mut Vec<LocalFile>) -> Result<(), String> {
@@ -897,7 +909,7 @@ pub fn run() {
         .manage(EngineCache::default())
         .manage(ConvertJobs::default())
         .manage(launch)
-        .invoke_handler(tauri::generate_handler![build_identity, configure_resource_paths, reveal_path, list_supported_files, expand_dropped_paths, validate_batch_inputs, resolve_output_path, read_preview_text, merge_images_to_pdf, images_to_scan_pdf, merge_pdfs, split_pdf, encrypt_pdf, decrypt_pdf, organize_pdf, compress_pdf, stamp_pdf, pdf_to_text, files_to_pdf, conversion_engine_status, pdf_to_images, pdf_to_word, ocr_document, pdf_to_excel, pdf_to_ppt, take_launch_file, has_launch_file, allow_reader_file, cancel_conversion, compose_pdf, annotate_pdf, edit_pdf_inspect, edit_pdf_fonts, edit_pdf_apply, list_signatures, save_signature, delete_signature, read_image_file, pdf_association_status, set_pdf_association, open_default_apps_settings, show_snap_layouts, hide_snap_layouts])
+        .invoke_handler(tauri::generate_handler![build_identity, configure_resource_paths, reveal_path, open_result, list_supported_files, expand_dropped_paths, validate_batch_inputs, resolve_output_path, read_preview_text, merge_images_to_pdf, images_to_scan_pdf, merge_pdfs, split_pdf, encrypt_pdf, decrypt_pdf, organize_pdf, compress_pdf, stamp_pdf, pdf_to_text, files_to_pdf, conversion_engine_status, pdf_to_images, pdf_to_word, ocr_document, pdf_to_excel, pdf_to_ppt, take_launch_file, has_launch_file, allow_reader_file, cancel_conversion, compose_pdf, annotate_pdf, edit_pdf_inspect, edit_pdf_fonts, edit_pdf_apply, list_signatures, save_signature, delete_signature, read_image_file, pdf_association_status, set_pdf_association, open_default_apps_settings, show_snap_layouts, hide_snap_layouts])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

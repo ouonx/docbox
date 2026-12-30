@@ -5,11 +5,9 @@ import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { ConfirmHost, confirmDialog as askConfirm } from "./components/ConfirmDialog";
 import { TitleBar } from "./shell/TitleBar";
-import { openPath, openUrl } from "@tauri-apps/plugin-opener";
-import { AboutContent, GuideContent, RecentFiles, type RecentFile, QuickStartPicker, SettingsContent, WelcomeGuide, type UiFont, type UiSize } from "./components/ProductUi";
-import { BRAND } from "./brand";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { GuideContent, QuickStartPicker, WelcomeGuide } from "./components/ProductUi";
 import { QualityNotices, normalizeNotices, type QualityNoticeItem } from "./components/QualityNotice";
-import { BatchQueue } from "./components/BatchQueue";
 import { cancelConversion, isCancelled, listenConvertProgress } from "./components/convertProgress";
 import { tryPdfPassword, useBatchPasswordDialog } from "./components/BatchPassword";
 import { DEFAULT_ENGINE_PREFERENCES, normalizePreferences, parseUnsupported, planFor, type EnginePreferences, type EngineStatus } from "./engines";
@@ -19,14 +17,20 @@ import { GROUP_COPY, TOOLS, type ToolId, type ViewId } from "./product";
 import { PdfReader, type ReaderStatus } from "./reader/PdfReader";
 import { DocShell, type DocMode } from "./shell/DocShell";
 import { ConvertPanel, type DocConversionRecord } from "./shell/ConvertPanel";
-import { DEFAULT_STAMP, stampIsEmpty, type StampOptions } from "./stamp/StampSettings";
+import { DEFAULT_STAMP, type StampOptions } from "./stamp/StampSettings";
 import { commandResult, engineSuffix, PER_FILE, runPerFileTool, TO_PDF_TOOLS, type CommandResult, type CompressLevel, type ConvertResult, type ToolOptions } from "./tools/perFile";
-import { needsToolPassword, ToolSettings } from "./tools/ToolSettings";
+import type { HistoryEntry, Job, JobStatus } from "./tools/jobs";
+import { ToolHead, ToolPage } from "./tools/ToolPage";
+import { AboutPage } from "./pages/AboutPage";
+import { HistoryPage } from "./pages/HistoryPage";
+import { SettingsPage, type UiFont, type UiSize } from "./pages/SettingsPage";
+import { TasksPage } from "./pages/TasksPage";
+import { HISTORY_TEXT } from "./text/pages";
 import { extension, fileName, IMAGE_EXTENSIONS, isImage, isPdf, TO_PDF_EXTENSIONS, toolMatchesPath } from "./tools/formats";
 import { HomePage, type HomeDrop, type HomeGroup } from "./home/HomePage";
 import { ToolFolder } from "./home/ToolFolder";
+import { ReaderStart, type RecentFile } from "./reader/ReaderStart";
 import { PageManager, type ComposeRequest } from "./reader/PageManager";
-import { DefaultAppSetting } from "./reader/DefaultAppSetting";
 import { openLocalPdf, PasswordCancelled, RenderQueue } from "./reader/pdfjs";
 import { GROUP_ICONS, Icon, TOOL_ICONS } from "./icons/Icon";
 import "./theme/fonts.css";
@@ -44,32 +48,6 @@ import "./styles/convert.css";
 import "./styles/titlebar.css";
 import "./reader/reader.css";
 
-type JobStatus = "waiting" | "running" | "paused" | "completed" | "failed" | "cancelled" | "skipped";
-type Job = {
-  id: number;
-  name: string;
-  path: string;
-  kind: string;
-  status: JobStatus;
-  progress: number;
-  detail: string;
-  output?: string;
-  toolId?: ToolId;
-  notices?: QualityNoticeItem[];
-  /** PDF 页数：异步读取，undefined = 还没读，null = 读不出 */
-  pages?: number | null;
-  /** 加密 PDF：需要先输入密码 */
-  locked?: boolean;
-  password?: string;
-  startedAt?: number;
-  duration?: number;
-  engine?: string;
-  /** 阶段补充说明（如 Office 首次启动需要较久） */
-  hint?: string;
-  /** 已收到后端真实进度（不再用估算进度） */
-  realProgress?: boolean;
-};
-type HistoryEntry = { id: number; source: string; time: string; output?: string; error?: string; skipped?: boolean; notices?: QualityNoticeItem[]; tool?: string; engine?: string; pages?: number; duration?: number };
 type LocalFile = { path: string; size: number };
 type ToastMessage = { id: number; kind: "success" | "error"; title: string; detail: string; path: string; notices?: QualityNoticeItem[]; engineHelp?: boolean };
 type AppSettings = {
@@ -96,20 +74,6 @@ const RECENT_KEY = "docbox.recent.v1";
 const MAX_RECENT = 5;
 /** 同时打开的文档上限：阅读器只保留当前标签的 PDF.js 文档，关闭或切换标签即释放。 */
 const MAX_DOC_TABS = 8;
-type HistoryFilterId = "all" | "notice" | "failed" | "today";
-const HISTORY_FILTERS: { id: HistoryFilterId; label: string; test: (entry: HistoryEntry) => boolean }[] = [
-  { id: "all", label: "全部", test: () => true },
-  { id: "notice", label: "有质量提示", test: (entry) => Boolean(entry.notices?.length) },
-  { id: "failed", label: "失败或跳过", test: (entry) => Boolean(entry.error || entry.skipped) },
-  { id: "today", label: "今天", test: (entry) => new Date(entry.time).toDateString() === new Date().toDateString() },
-];
-function formatDuration(ms: number) {
-  return ms < 60_000 ? `${(ms / 1000).toFixed(1)} 秒` : `${Math.floor(ms / 60_000)} 分 ${Math.round((ms % 60_000) / 1000)} 秒`;
-}
-function historyTime(time: string) {
-  const date = new Date(time);
-  return date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : `${date.getMonth() + 1}月${date.getDate()}日`;
-}
 function readRecent(): RecentFile[] {
   try { const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(list) ? list.filter((item) => item && typeof item.path === "string").slice(0, MAX_RECENT) : []; } catch { return []; }
 }
@@ -123,16 +87,6 @@ const STATUS_LABEL: Record<JobStatus, string> = {
   cancelled: "已取消",
   skipped: "已跳过",
 };
-
-function jobStatusText(job: Job) {
-  if (job.status === "running") return `处理中 ${job.progress}%`;
-  if (job.status === "waiting") return "等待处理";
-  if (job.status === "paused") return `已暂停 ${job.progress}%`;
-  if (job.status === "completed") return "处理完成";
-  if (job.status === "failed") return "处理失败";
-  if (job.status === "skipped") return "已跳过";
-  return "已取消";
-}
 
 function loadJobs(): Job[] {
   try {
@@ -223,14 +177,6 @@ function parentFolder(path: string) {
   const index = Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/"));
   return index > 0 ? path.slice(0, index) : path;
 }
-const ENGINE_NOTE_SAMPLES: { extension: string; title: string; tools: ToolId[] }[] = [
-  { extension: "docx", title: "Word（DOCX）", tools: ["mixed-pdf", "batch-pdf", "word-pdf"] },
-  { extension: "doc", title: "Word 旧格式（DOC）", tools: ["word-pdf"] },
-  { extension: "xlsx", title: "Excel / CSV", tools: ["mixed-pdf", "batch-pdf", "sheet-pdf"] },
-  { extension: "xls", title: "Excel 旧格式（XLS）", tools: ["sheet-pdf"] },
-  { extension: "pptx", title: "PowerPoint", tools: ["mixed-pdf", "batch-pdf", "ppt-pdf"] },
-];
-
 function loadCachedEngineStatus(): EngineStatus | null {
   try {
     const saved = localStorage.getItem(ENGINE_CACHE_KEY);
@@ -262,12 +208,9 @@ export default function App() {
   const [docStatus, setDocStatus] = useState<ReaderStatus | null>(null);
   const [docToolsHost, setDocToolsHost] = useState<HTMLDivElement | null>(null);
   const [recentFiles, setRecentFiles] = useState<RecentFile[]>(readRecent);
-  const [historyQuery, setHistoryQuery] = useState("");
-  const [historyFilter, setHistoryFilter] = useState<HistoryFilterId>("all");
-  const [historyId, setHistoryId] = useState<number | null>(null);
-  const viewRef = useRef<ViewId>("home");
-  const homeDropRef = useRef<HomeDrop | null>(null);
-  const registerHomeDrop = useCallback((drop: HomeDrop | null) => { homeDropRef.current = drop; }, []);
+    const viewRef = useRef<ViewId>("home");
+  const pageDropRef = useRef<HomeDrop | null>(null);
+  const registerPageDrop = useCallback((drop: HomeDrop | null) => { pageDropRef.current = drop; }, []);
   const dropHandlerRef = useRef<((paths: string[]) => void) | null>(null);
   const registerDrop = useCallback((handler: ((paths: string[]) => void) | null) => { dropHandlerRef.current = handler; }, []);
   const [selectedId, setSelectedId] = useState<number | null>(INITIAL_JOBS[0]?.id ?? null);
@@ -298,7 +241,7 @@ export default function App() {
   const activeToolIdRef = useRef(activeToolId);
   const terminalSignaturesRef = useRef(new Map(
     INITIAL_JOBS
-      .filter((job) => job.status === "completed" || job.status === "failed")
+      .filter((job) => job.status === "completed" || job.status === "failed" || job.status === "skipped")
       .map((job) => [job.id, `${job.status}|${job.output ?? ""}|${job.detail}`]),
   ));
   const revealedOutputsRef = useRef(new Set(INITIAL_JOBS.flatMap((job) => job.output ? [job.output] : [])));
@@ -332,24 +275,11 @@ export default function App() {
   const activeInputJobs = useMemo(() => activeToolJobs.filter((job) => toolMatchesPath(activeToolId, job.path)), [activeToolId, activeToolJobs]);
   const imageJobs = useMemo(() => activeInputJobs.filter((job) => isImage(job.path)), [activeInputJobs]);
   const pdfJobs = useMemo(() => activeInputJobs.filter((job) => isPdf(job.path)), [activeInputJobs]);
-  const completedCount = useMemo(() => jobs.filter((job) => job.status === "completed").length, [jobs]);
   const toPdfJobs = useMemo(() => activeInputJobs.filter((job) => TO_PDF_EXTENSIONS.has(extension(job.path))), [activeInputJobs]);
-  const activeProgress = activeInputJobs.length === 0 ? 0 : Math.round(activeInputJobs.reduce((sum, job) => sum + job.progress, 0) / activeInputJobs.length);
   const hasRunningJobs = jobs.some((job) => job.status === "running");
-  const waitingCount = jobs.filter((job) => job.status === "waiting" || job.status === "paused").length;
-  const failedCount = jobs.filter((job) => job.status === "failed" || job.status === "cancelled").length;
-  const processingCount = jobs.filter((job) => job.status === "running").length;
-  const queueProgress = jobs.length === 0 ? 0 : Math.round(jobs.reduce((sum, job) => sum + job.progress, 0) / jobs.length);
   const isPerFile = Boolean(PER_FILE[activeToolId]);
   /** 逐文件工具本次会处理的文件：等待中、格式相符、加密文件已输入密码（解密工具用设置里的密码）。 */
   const runnableJobs = useMemo(() => activeInputJobs.filter((job) => (job.status === "waiting" || job.status === "paused") && (!job.locked || job.password || activeToolId === "decrypt-pdf")), [activeInputJobs, activeToolId]);
-  const canRunActiveTool = isPerFile ? runnableJobs.length > 0 : activeTool.requirement === "image"
-    ? imageJobs.length > 0
-    : activeTool.requirement === "pdf"
-      ? Boolean(selectedJob && toolMatchesPath(activeToolId, selectedJob.path))
-      : activeTool.requirement === "ocr"
-        ? Boolean(selectedJob && toolMatchesPath(activeToolId, selectedJob.path))
-        : activeInputJobs.length > 0;
 
   useEffect(() => {
     // 密码只留在内存里，不写入本机存储
@@ -594,13 +524,13 @@ export default function App() {
     return () => window.removeEventListener(OPEN_EVENT, open);
   }, []);
 
-  // 仅开发版：在普通浏览器里拖文件，只取文件名，用来看首页的拖放效果
+  // 仅开发版：在普通浏览器里拖文件，只取文件名，用来看拖放效果
   useEffect(() => {
     if (IS_TAURI || !import.meta.env.DEV) return;
     const names = (event: DragEvent) => Array.from(event.dataTransfer?.files ?? [], (file) => `C:\\demo\\${file.name}`);
-    const over = (event: DragEvent) => { event.preventDefault(); homeDropRef.current?.over(names(event), event.clientX, event.clientY); };
-    const drop = (event: DragEvent) => { event.preventDefault(); homeDropRef.current?.drop(names(event), event.clientX, event.clientY); };
-    const leave = (event: DragEvent) => { if (!event.relatedTarget) homeDropRef.current?.leave(); };
+    const over = (event: DragEvent) => { event.preventDefault(); pageDropRef.current?.over(names(event), event.clientX, event.clientY); };
+    const drop = (event: DragEvent) => { event.preventDefault(); pageDropRef.current?.drop(names(event), event.clientX, event.clientY); };
+    const leave = (event: DragEvent) => { if (!event.relatedTarget) pageDropRef.current?.leave(); };
     window.addEventListener("dragover", over);
     window.addEventListener("drop", drop);
     window.addEventListener("dragleave", leave);
@@ -611,20 +541,21 @@ export default function App() {
     if (!IS_TAURI) return;
     let dispose: (() => void) | undefined;
     getCurrentWebview().onDragDropEvent(async (event) => {
-      // 首页：拖动途中就要知道指着哪里，能用的工具先亮起来
-      const home = viewRef.current === "home" ? homeDropRef.current : null;
-      if (event.payload.type === "leave") { home?.leave(); return; }
+      // 首页和工具页：拖动途中就要知道指着哪里、能不能放
+      const page = pageDropRef.current;
+      if (event.payload.type === "leave") { page?.leave(); return; }
       const spot = { x: event.payload.position.x / window.devicePixelRatio, y: event.payload.position.y / window.devicePixelRatio };
-      if (event.payload.type !== "drop") { home?.over(event.payload.type === "enter" ? event.payload.paths : [], spot.x, spot.y); return; }
+      if (event.payload.type !== "drop") { page?.over(event.payload.type === "enter" ? event.payload.paths : [], spot.x, spot.y); return; }
       const files = await invoke<LocalFile[]>("expand_dropped_paths", { paths: event.payload.paths });
       const paths = files.map((file) => file.path);
       // 阅读器：拖入的第一个 PDF 直接打开；页面管理：拖入的 PDF 加入网格
       if (viewRef.current === "reader") {
+        if (page) { page.drop(paths, spot.x, spot.y); return; }
         const pdf = paths.find((path) => isPdf(path));
         if (pdf) openDoc(pdf);
         return;
       }
-      if (home) { home.drop(paths, spot.x, spot.y); return; }
+      if (page) { page.drop(paths, spot.x, spot.y); return; }
       if (dropHandlerRef.current) { dropHandlerRef.current(paths); return; }
       addPaths(paths);
     }).then((unlisten) => { dispose = unlisten; });
@@ -670,7 +601,7 @@ export default function App() {
     const selected = await open({
       multiple: true,
       directory: false,
-      filters: [{ name: "支持的文件", extensions: ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "txt", "md", "markdown", "html", "htm", "png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff", "mp3", "mp4"] }],
+      filters: [{ name: "支持的文件", extensions: [...TO_PDF_EXTENSIONS].filter((ext) => toolMatchesPath(activeToolIdRef.current, `file.${ext}`)) }],
     });
     if (!selected) return [];
     const paths = Array.isArray(selected) ? selected : [selected];
@@ -678,8 +609,16 @@ export default function App() {
     return paths;
   }
 
-  function quickStart() {
-    setShowQuickPicker(true);
+  const revealPath = (path: string) => { if (IS_TAURI) void invoke("reveal_path", { path }).catch(() => undefined); };
+
+  /** PDF 在 DocBox 里打开，其他结果和文件夹交给系统默认程序。 */
+  function openPath(path: string) {
+    if (extension(path) === "pdf") { openReader(path); return; }
+    if (IS_TAURI) void invoke("open_result", { path }).catch((error) => setToast({ id: Date.now(), kind: "error", title: HISTORY_TEXT.cannotOpen, detail: String(error), path }));
+  }
+
+  async function clearHistory() {
+    if (await askConfirm(HISTORY_TEXT.clearAsk, { okLabel: HISTORY_TEXT.clear })) setHistory([]);
   }
 
   function openQueuedJob(job: Job) {
@@ -1059,40 +998,7 @@ export default function App() {
   }
 
   const running = batchStatus === "running" || hasRunningJobs;
-  const runningStage = activeInputJobs.find((job) => job.status === "running");
-  const needsEngineNote = ["mixed-pdf", "batch-pdf", "word-pdf", "ppt-pdf", "sheet-pdf"].includes(activeToolId);
-  const engineNoteRows = needsEngineNote ? ENGINE_NOTE_SAMPLES.filter((item) => item.tools.includes(activeToolId)).map((item) => ({ ...item, plan: planFor(item.extension, engineStatus, enginePreferences) })) : [];
-  const needsPassword = needsToolPassword(activeToolId);
-  const missingPassword = needsPassword && !password;
-  const missingStamp = activeToolId === "stamp-pdf" && stampIsEmpty(stampOptions);
-  const needsAttention = activeInputJobs.filter((job) => job.status === "failed" || (job.locked && !job.password && activeToolId !== "decrypt-pdf" && job.status === "waiting")).length;
-  const runDisabled = !canRunActiveTool || running || missingPassword || missingStamp;
-  const saveActionLabel = activeToolId === "batch-pdf" ? "选择输出文件夹并开始" : "选择保存位置并开始";
-  const nextStepTitle = running
-    ? `正在处理 ${activeProgress}%`
-    : activeToolJobs.length === 0
-      ? "先添加需要处理的文件"
-      : !canRunActiveTool
-        ? "请选择符合当前工具格式的文件"
-        : missingPassword
-          ? `请先${activeToolId === "decrypt-pdf" ? "输入原 PDF 密码" : "设置 PDF 密码"}`
-          : missingStamp
-            ? "请先添加水印文字、图片或页码"
-            : saveActionLabel;
-  const nextStepDetail = running
-    ? `${activeTool.title}正在本机处理，完成后会显示结果路径。`
-    : activeToolJobs.length === 0
-      ? `支持：${activeTool.accepts}`
-      : runDisabled
-        ? "完成上方缺少的内容后，主按钮会自动变为可用。"
-        : activeToolId === "batch-pdf"
-          ? "点击主按钮后选择输出文件夹，随后开始逐个处理。"
-          : "点击主按钮会打开“另存为”窗口；确认文件名和位置后立即开始处理。";
-
   const railMode = sidebarCollapsed || view === "reader";
-  const historyTest = HISTORY_FILTERS.find((item) => item.id === historyFilter)?.test ?? (() => true);
-  const visibleHistory = history.filter((entry) => historyTest(entry) && (!historyQuery.trim() || fileName(entry.source).toLowerCase().includes(historyQuery.trim().toLowerCase())));
-  const selectedHistory = visibleHistory.find((entry) => entry.id === historyId) ?? visibleHistory[0] ?? null;
 
   return (
     <div className={`docbox-app app-shell${railMode ? " sidebar-collapsed" : ""}${uiSize === "normal" ? "" : ` db-size-${uiSize}`}${uiFont === "system" ? " db-font-system" : ""}`}>
@@ -1128,14 +1034,14 @@ export default function App() {
       <main className="main-content">
 
 
-        <div className={view === "reader" ? "page-content reader-content" : view === "home" || view in GROUP_COPY ? "page-content box-content" : "page-content"}>
+        <div className={view === "reader" ? "page-content reader-content" : view === "home" || view in GROUP_COPY ? "page-content box-content" : view === "workspace" || view === "settings" ? "page-content fixed-content" : "page-content"}>
           {view === "reader" ? (
             <DocShell active={readerPath} mode={docMode} onMode={changeDocMode} toolsRef={setDocToolsHost}
-              status={readerPath && docMode !== "pages" && docStatus?.ready ? <><span>第 {docStatus.page} / {docStatus.pages} 页</span><span>{Math.round(docStatus.scale * 100)}%</span>{docMode === "edit" ? <span>改内容写入页面、标注写成标准注释 · 另存为新文件，原文件不变{docStatus.dirty ? " · 有未保存的修改" : ""}</span> : null}</> : <span>{readerPath ? fileName(readerPath) : "未打开文档"}</span>}>
+              status={readerPath && docMode !== "pages" && docStatus?.ready ? <><span>第 {docStatus.page} / {docStatus.pages} 页</span><span>{Math.round(docStatus.scale * 100)}%</span>{docMode === "edit" ? <span>改内容写入页面、标注写成标准注释 · 另存为新文件，原文件不变{docStatus.dirty ? " · 有未保存的修改" : ""}</span> : null}</> : <span>{readerPath ? fileName(readerPath) : null}</span>}>
               {docMode === "pages" && readerPath ? (
                 <div className="doc-pages"><PageManager key={`doc-pages-${readerPath}`} pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerDrop} initialPaths={[readerPath]} /></div>
               ) : !readerPath ? (
-                <div className="reader-start"><div className="reader-empty"><b>还没有打开 PDF</b><p>选择文件，或把 PDF 拖到窗口里。</p><button className="button primary" onClick={() => void chooseReaderFile()}>打开 PDF</button></div><RecentFiles files={recentFiles} onOpen={(path) => openReader(path)} onClear={clearRecent} /></div>
+                <ReaderStart files={recentFiles} registerDrop={registerPageDrop} onOpen={openReader} onPick={() => void chooseReaderFile()} onClear={clearRecent} />
               ) : (
                 <PdfReader path={readerPath} mode={docMode === "pages" ? "read" : docMode} onOpenFile={chooseReaderFile} onStatus={setDocStatus} toolbarHost={docToolsHost}
                   onSaved={(destination, notices) => {
@@ -1149,181 +1055,40 @@ export default function App() {
             </DocShell>
           ) : null}
 
-          {view === "home" ? <HomePage registerDrop={registerHomeDrop} slidesReady={presentationReady} onPickFiles={pickAnyFiles} onPickFolder={addFolderFromHome}
+          {view === "home" ? <HomePage registerDrop={registerPageDrop} slidesReady={presentationReady} onPickFiles={pickAnyFiles} onPickFolder={addFolderFromHome}
             onOpenGroup={setView} onOpenTool={selectTool} onUse={useToolOnFiles}
             engine={{ status: engineStatus, error: engineError, preferences: enginePreferences, detecting: engineDetecting, onRedetect: () => void detectEngines(true), onOpenSettings: () => setView("settings") }} /> : null}
 
           {view in GROUP_COPY ? <ToolFolder group={view as HomeGroup} onGroup={setView} onSelect={selectTool} /> : null}
 
-          {view === "workspace" ? (
-            <div className="workspace-page">
-              <header className="workspace-head">
-                <span className="tool-icon"><Icon name={TOOL_ICONS[activeTool.id]} size={20} /></span>
-                <div><h1>{activeTool.title}</h1><p>{activeTool.description}</p></div>
-                <span className="workspace-head-grow" />
-                {activeToolId === "organize-pdf" ? null : <div className="workspace-head-actions"><button className="button ghost small" onClick={chooseFolder}><Icon name="create_new_folder" size={16} />添加文件夹</button><button className="button ghost small" onClick={chooseFiles}><Icon name="add" size={16} />添加文件</button></div>}
-              </header>
-
-              {activeToolId === "organize-pdf" ? <PageManager key="page-manager" pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerDrop} initialPaths={activeInputJobs.filter((job) => isPdf(job.path) && job.status !== "completed").map((job) => job.path)} /> : <>
-              <div className={activeToolId === "stamp-pdf" ? "workspace-grid stamp-workspace" : "workspace-grid"}>
-                <section className="panel queue-panel">
-                  <BatchQueue jobs={activeToolJobs} selectedId={selectedId} accepts={activeTool.accepts} reorder={Boolean(activeTool.multi)} ignoreLock={activeToolId === "decrypt-pdf"}
-                    matches={(job) => toolMatchesPath(activeToolId, job.path)} onSelect={setSelectedId} onPreview={(id) => { setSelectedId(id); setPreviewOpen(true); }} onAdd={chooseFiles}
-                    onOpen={(path) => void openPath(path)} onReveal={(path) => IS_TAURI ? void invoke("reveal_path", { path }) : undefined} onCancel={cancelBatch}
-                    onRemove={removeJob} onRetry={retryJob} onUnlock={(job) => void unlockJob(job as Job)} onMove={moveJob} />
-                </section>
-
-                <aside className="panel settings-panel">
-                  <h2 className="settings-title">{activeTool.group === "pdf" ? "处理设置" : "转换设置"}</h2>
-                  <ToolSettings toolId={activeToolId} options={toolOptions} onChange={setToolOptions} stampSource={selectedJob ? { path: isPdf(selectedJob.path) ? selectedJob.path : null, name: selectedJob.name } : null}
-                    engineNote={needsEngineNote ? <section className={engineNoteRows.some((row) => row.plan && (!row.plan.supported || row.plan.simplified)) ? "setting-note warning engine-note" : "setting-note success engine-note"}><b>转换引擎</b>{engineStatus === undefined || (engineDetecting && !engineStatus) ? <p>正在检测本机 Office / WPS…</p> : engineStatus === null ? <p>无法检测转换引擎，转换时会自动选择。</p> : <ul>{engineNoteRows.map((row) => <li key={row.extension}><span>{row.title}</span><em className={row.plan && !row.plan.supported ? "bad" : row.plan?.supported && row.plan.simplified ? "warn" : "ok"}>{!row.plan ? "—" : row.plan.supported ? row.plan.label : "不支持"}</em></li>)}</ul>}{engineNoteRows.some((row) => row.plan && !row.plan.supported) ? <p>没有 Office / WPS 时，PPT 和旧格式 DOC、XLS 无法转换。装一个免费的 WPS 或 LibreOffice 就能完整转换。</p> : engineNoteRows.some((row) => row.plan?.supported && row.plan.simplified) ? <p>正在使用内置简易版式，效果可能和原文件有偏差。</p> : null}{engineNoteRows.some((row) => row.plan && (!row.plan.supported || row.plan.simplified)) ? <button className="engine-note-install" onClick={() => openEngineWizard("tool")}>安装转换引擎 →</button> : null}<button onClick={() => setView("settings")}>引擎设置 →</button></section> : undefined} />
-                </aside>
-              </div>
-
-              <footer className="run-dock">
-                <div className="run-save">
-                  <Icon name="folder" size={16} />
-                  {isPerFile ? <>
-                    <span>保存到：<b title={outputFolder || "与原文件相同位置"}>{outputFolder || "与原文件相同位置"}</b></span>
-                    <button className="text-link" onClick={() => void selectOutputFolder()}>更改</button>
-                    {outputFolder ? <button className="text-link muted" onClick={() => setOutputFolder("")} title="改回与原文件相同位置">还原</button> : null}
-                  </> : <span>保存到：<b>开始时选择位置（生成一个文件）</b></span>}
-                </div>
-                <div className="run-status">
-                  {running ? <div className="overall-progress"><i><em style={{ width: `${activeProgress}%` }} /></i><strong>{activeProgress}%</strong></div> : null}
-                  <p className="run-hint" title={nextStepDetail}>{activeInputJobs.length === 0 ? `支持：${activeTool.accepts}` : `${activeInputJobs.filter((job) => job.status === "completed").length} / ${activeInputJobs.length} 完成${needsAttention > 0 ? ` · ${needsAttention} 个需要处理` : ""}`}{runDisabled && !running && activeInputJobs.length > 0 && (missingPassword || missingStamp) ? ` · ${nextStepTitle}` : ""}</p>
-                  {runningStage ? <p className="run-hint stage-hint" title={runningStage.hint ?? runningStage.detail}>{runningStage.detail}{runningStage.hint ? ` · ${runningStage.hint}` : ""}</p> : null}
-                </div>
-                <div className="run-actions">
-                  {batchStatus === "running" || batchStatus === "paused" ? <><button className="button ghost" onClick={togglePause}>{batchStatus === "paused" ? "继续" : "暂停"}</button><button className="button danger" onClick={cancelBatch}>取消</button></> : null}
-                  <button className="button run-button" onClick={runActiveTool} disabled={runDisabled}><Icon name="play_arrow" size={18} />{running ? `正在处理 ${activeProgress}%` : `开始（${isPerFile ? runnableJobs.length : activeInputJobs.length} 个文件）`}</button>
-                </div>
-              </footer>
-              </>}
-            </div>
+          {view === "workspace" && activeToolId === "organize-pdf" ? (
+            <div className="organize-page"><ToolHead tool={activeTool} /><PageManager key="page-manager" pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerDrop} initialPaths={activeInputJobs.filter((job) => isPdf(job.path) && job.status !== "completed").map((job) => job.path)} /></div>
+          ) : view === "workspace" ? (
+            <ToolPage key={activeToolId} tool={activeTool} jobs={activeToolJobs} selectedId={selectedId} options={toolOptions} onOptions={setToolOptions}
+              engine={{ status: engineStatus, preferences: enginePreferences, onPreferences: setEnginePreferences, onOpenSettings: () => setView("settings") }}
+              outputFolder={outputFolder} onChooseFolder={() => void selectOutputFolder()} onResetFolder={() => setOutputFolder("")}
+              onAddFiles={() => void chooseFiles()} onAddFolder={() => void chooseFolder()} onDropFiles={addPaths} registerDrop={registerPageDrop}
+              queue={{ onSelect: setSelectedId, onPreview: (id) => { setSelectedId(id); setPreviewOpen(true); }, onOpen: (path) => void openPath(path), onCancel: cancelBatch, onRemove: removeJob, onRetry: retryJob, onUnlock: (job) => void unlockJob(job), onMove: moveJob }}
+              ready={isPerFile ? runnableJobs.length : activeInputJobs.length} running={running} batch={batchStatus} onRun={() => void runActiveTool()} onPause={togglePause} onCancel={cancelBatch} />
           ) : null}
 
-          {view === "batch" ? (
-            <div className="batch-page">
-              <section className="page-intro batch-intro">
-                <p className="eyebrow">任务中心</p>
-                <h1>全部任务</h1>
-                <p>转换、文字识别和 PDF 工具产生的任务，都集中在这里。</p>
-              </section>
+          {view === "batch" ? <TasksPage jobs={jobs} onCreate={() => setShowQuickPicker(true)} onRetry={(list) => list.forEach((job) => retryJob(job.id))} onClearDone={() => setJobs((current) => current.filter((job) => job.status !== "completed"))}
+            onGo={openQueuedJob} onPreview={(job) => { setSelectedId(job.id); setPreviewOpen(true); }} onOpen={(path) => void openPath(path)} onCancel={cancelBatch} onRemove={removeJob} /> : null}
 
-              <section className="batch-summary" aria-label="任务概览">
-                <article><span>全部任务</span><b>{jobs.length}</b></article>
-                <article><span>等待处理</span><b>{waitingCount}</b></article>
-                <article className="processing"><span>正在处理</span><b>{processingCount}</b></article>
-                <article className="success"><span>处理完成</span><b>{completedCount}</b></article>
-                <article className={failedCount > 0 ? "danger" : ""}><span>处理失败</span><b>{failedCount}</b></article>
-              </section>
-
-              <section className="batch-center">
-                <header>
-                  <div><h2>任务队列</h2><p>{jobs.length === 0 ? "还没有任务。先选择要处理的功能。" : `当前共 ${jobs.length} 个任务，整体进度 ${queueProgress}%。`}</p></div>
-                  <div className="batch-actions">
-                    <button className="button primary small" onClick={quickStart}>＋ 新建任务</button>
-                    <button className="button ghost small" disabled={failedCount === 0} onClick={() => jobs.filter((job) => job.status === "failed" || job.status === "cancelled").forEach((job) => retryJob(job.id))}>重试失败任务</button>
-                    <button className="button ghost small" disabled={completedCount === 0} onClick={() => setJobs((current) => current.filter((job) => job.status !== "completed"))}>清除已完成</button>
-                  </div>
-                </header>
-
-                {jobs.length === 0 ? (
-                  <div className="batch-empty"><Icon name="view_agenda" size={28} /><h2>还没有任务</h2><p>点击“新建任务”，选择转换、OCR 或 PDF 工具，再添加文件。</p><button className="button primary" onClick={quickStart}>选择功能</button></div>
-                ) : (
-                  <div className="global-task-list">
-                    {jobs.map((job) => {
-                      const tool = job.toolId ? TOOLS.find((item) => item.id === job.toolId) : undefined;
-                      return (
-                        <article className={`global-task-row status-${job.status}`} key={job.id}>
-                          <button className="global-task-type" onClick={() => openQueuedJob(job)} aria-label={`查看 ${job.name}`}>{isImage(job.path) ? "IMG" : isPdf(job.path) ? "PDF" : extension(job.path).toUpperCase()}</button>
-                          <div className="global-task-info">
-                            <div><b title={job.name}>{job.name}</b><span>{tool?.title ?? job.kind}</span></div>
-                            <small title={job.path}>{job.path}</small>
-                            <p className={job.status === "failed" ? "error-text" : job.status === "skipped" ? "skip-text" : ""}>{job.detail}</p>
-                            <QualityNotices notices={job.notices} />
-                            {job.output ? <p className="global-output" title={job.output}>结果：{job.output}</p> : null}
-                          </div>
-                          <div className="global-task-state">
-                            <b>{jobStatusText(job)}</b>
-                            <div><i style={{ width: `${job.progress}%` }} /></div>
-                            <small>{job.progress}%</small>
-                          </div>
-                          <div className="global-task-actions">
-                            <button onClick={() => openQueuedJob(job)}>{job.status === "waiting" || job.status === "paused" ? "继续任务" : "查看任务"}</button>
-                            <button onClick={() => { setSelectedId(job.id); setPreviewOpen(true); }}>预览</button>
-                            {job.status === "failed" || job.status === "cancelled" ? <button onClick={() => retryJob(job.id)}>重试</button> : null}
-                            {job.output ? <button onClick={() => openPath(job.output!)}>打开结果</button> : null}
-                            <button className="delete" disabled={job.status === "running"} onClick={() => removeJob(job.id)}>删除</button>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            </div>
-          ) : null}
-
-          {view === "history" ? (
-            <div className="history-page">
-              <header className="list-head">
-                <div><h1>转换历史</h1><p>{keepHistory ? "只保存在这台电脑上，最多 500 条" : <>已关闭“保留转换历史”，新的转换不会记录 · <button className="link-button" onClick={() => setView("settings")}>去设置</button></>}</p></div>
-                <span className="workspace-head-grow" />
-                <label className="list-search"><Icon name="search" size={16} /><input value={historyQuery} onChange={(event) => setHistoryQuery(event.currentTarget.value)} placeholder="搜索文件名" aria-label="搜索文件名" /></label>
-                {outputFolder ? <button className="button ghost small" onClick={() => openPath(outputFolder)}>打开输出文件夹</button> : null}
-                <button className="button ghost small" disabled={history.length === 0} onClick={() => setHistory([])}>清空</button>
-              </header>
-              <div className="chips" role="tablist" aria-label="筛选">
-                {HISTORY_FILTERS.map((item) => <button key={item.id} role="tab" aria-selected={historyFilter === item.id} className={historyFilter === item.id ? "chip active" : "chip"} onClick={() => setHistoryFilter(item.id)}>{item.label} {history.filter(item.test).length}</button>)}
-              </div>
-              {history.length === 0 ? <div className="empty-state tall"><Icon name="history" size={28} /><b>暂无转换记录</b><p>完成转换后，结果路径与失败原因会显示在这里。</p></div> : (
-                <div className="history-layout">
-                  <div className="history-table" role="table">
-                    <div className="history-row head" role="row"><span>时间</span><span>文件</span><span className="history-tool">工具</span><span>结果</span><span className="history-notice">质量提示</span></div>
-                    {visibleHistory.length === 0 ? <p className="home-empty history-none">没有符合条件的记录。</p> : visibleHistory.map((entry) => (
-                      <button key={entry.id} role="row" className={entry.id === selectedHistory?.id ? "history-row selected" : "history-row"} onClick={() => setHistoryId(entry.id)}>
-                        <span>{historyTime(entry.time)}</span>
-                        <span className="history-file"><Icon name="description" size={16} /><b title={entry.source}>{fileName(entry.source)}</b></span>
-                        <span className="history-tool">{entry.tool ?? "—"}</span>
-                        <span><em className={entry.skipped ? "tag skipped" : entry.error ? "tag bad" : "tag ok"}>{entry.skipped ? "已跳过" : entry.error ? "失败" : "完成"}</em></span>
-                        <span className="history-notice">{entry.notices?.length ? <em className="tag warn">{entry.notices[0].label}{entry.notices.length > 1 ? ` +${entry.notices.length - 1}` : ""}</em> : null}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {selectedHistory ? (
-                    <aside className="history-detail">
-                      <h3 title={selectedHistory.source}>{fileName(selectedHistory.output ?? selectedHistory.source)}</h3>
-                      <dl className="kv">
-                        <dt>输入</dt><dd title={selectedHistory.source}>{selectedHistory.source}</dd>
-                        {selectedHistory.output ? <><dt>输出</dt><dd title={selectedHistory.output}>{selectedHistory.output}</dd></> : null}
-                        <dt>时间</dt><dd>{new Date(selectedHistory.time).toLocaleString()}</dd>
-                        <dt>工具</dt><dd>{selectedHistory.tool ?? "—"}</dd>
-                        <dt>引擎</dt><dd>{selectedHistory.engine ?? "—"}</dd>
-                        <dt>页数</dt><dd>{selectedHistory.pages ? `${selectedHistory.pages} 页` : "—"}</dd>
-                        <dt>耗时</dt><dd>{typeof selectedHistory.duration === "number" ? formatDuration(selectedHistory.duration) : "—"}</dd>
-                        <dt>结果</dt><dd className={selectedHistory.skipped ? "skip-text" : selectedHistory.error ? "error-text" : ""}>{selectedHistory.error ?? (selectedHistory.skipped ? "已跳过" : "完成")}</dd>
-                      </dl>
-                      <QualityNotices notices={selectedHistory.notices} />
-                      <div className="history-detail-actions">
-                        {selectedHistory.output ? <button className="button ghost" onClick={() => IS_TAURI ? invoke("reveal_path", { path: selectedHistory.output }) : undefined}><Icon name="folder_open" size={16} />定位</button> : null}
-                        {selectedHistory.output ? <button className="button primary" onClick={() => openPath(selectedHistory.output!)}>打开</button> : null}
-                      </div>
-                    </aside>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          ) : null}
+          {view === "history" ? <HistoryPage entries={history} keeping={keepHistory} onClear={() => void clearHistory()} onOpen={(path) => void openPath(path)} onReveal={revealPath} onSettings={() => setView("settings")} /> : null}
 
           {view === "guide" ? <GuideContent onPickTool={selectTool} engineStatus={engineStatus} engineError={engineError} detecting={engineDetecting} enginePreferences={enginePreferences} onDetect={() => detectEngines(true)} onOpenSettings={() => setView("settings")} /> : null}
-          {view === "settings" ? <SettingsContent outputFolder={outputFolder} libreOfficeOverride={libreOfficeOverride} engineStatus={engineStatus} engineError={engineError} engineDetecting={engineDetecting} enginePreferences={enginePreferences} onEnginePreferencesChange={setEnginePreferences} onRedetectEngines={() => detectEngines(true)} tempDirectory={tempDirectory} namingRule={namingRule} conflictPolicy={conflictPolicy} ocrConfidence={ocrConfidence} imageDpi={imageDpi} autoOpenResult={autoOpenResult} historyCount={history.length} onChooseOutputFolder={selectOutputFolder} onChooseLibreOffice={selectLibreOfficePath} onClearLibreOffice={() => setLibreOfficeOverride("")} onChooseTempDirectory={selectTempDirectory} onClearTempDirectory={() => setTempDirectory("")} onNamingRuleChange={setNamingRule} onConflictPolicyChange={setConflictPolicy} onOcrConfidenceChange={setOcrConfidence} onImageDpiChange={setImageDpi} onAutoOpenResultChange={setAutoOpenResult} onShowWelcome={() => { localStorage.removeItem(GUIDE_KEY); setShowWelcome(true); }} onClearHistory={() => setHistory([])} keepHistory={keepHistory} onKeepHistoryChange={setKeepHistory} uiSize={uiSize} onUiSizeChange={setUiSize} uiFont={uiFont} onUiFontChange={setUiFont} extraSection={<DefaultAppSetting available={IS_TAURI} />} onOpenGuide={() => setView("guide")} onOpenAbout={() => setView("about")} /> : null}
-          {view === "about" ? <AboutContent onOpenWebsite={() => openUrl("https://www.fornowtoday.com")} onOpenSource={() => openUrl(BRAND.repository)} onContact={() => openUrl(`mailto:${BRAND.email}`)} /> : null}
+          {view === "settings" ? <SettingsPage desktop={IS_TAURI} outputFolder={outputFolder} onChooseOutputFolder={() => void selectOutputFolder()} onClearOutputFolder={() => setOutputFolder("")}
+            options={toolOptions} onOptions={setToolOptions} autoOpenResult={autoOpenResult} onAutoOpenResult={setAutoOpenResult}
+            engineStatus={engineStatus} engineError={engineError} engineDetecting={engineDetecting} enginePreferences={enginePreferences} onEnginePreferences={setEnginePreferences} onRedetect={() => void detectEngines(true)}
+            libreOfficeOverride={libreOfficeOverride} onChooseLibreOffice={() => void selectLibreOfficePath()} onClearLibreOffice={() => setLibreOfficeOverride("")} tempDirectory={tempDirectory} onChooseTempDirectory={() => void selectTempDirectory()} onClearTempDirectory={() => setTempDirectory("")}
+            onShowWelcome={() => { localStorage.removeItem(GUIDE_KEY); setShowWelcome(true); }} keepHistory={keepHistory} onKeepHistory={setKeepHistory} historyCount={history.length} onClearHistory={() => void clearHistory()}
+            uiSize={uiSize} onUiSize={setUiSize} uiFont={uiFont} onUiFont={setUiFont} onOpenGuide={() => setView("guide")} onOpenAbout={() => setView("about")} /> : null}
+          {view === "about" ? <AboutPage onOpenUrl={(url) => void openUrl(url)} /> : null}
         </div>
       </main>
 
-      {previewOpen ? <div className="drawer-layer" onMouseDown={(event) => { if (event.currentTarget === event.target) setPreviewOpen(false); }}><aside className="preview-drawer" aria-label="文件预览"><header><div><span>结果预览</span><b>{selectedJob?.name ?? "未选择文件"}</b></div><button className="icon-button" onClick={() => setPreviewOpen(false)} aria-label="关闭预览">×</button></header><FilePreview path={selectedJob?.output ?? selectedJob?.path} onOpenInReader={openReader} /><section className="preview-meta"><span>状态</span><b>{selectedJob ? STATUS_LABEL[selectedJob.status] : "无"}</b><p>{selectedJob?.detail}</p><QualityNotices notices={selectedJob?.notices} /><small>{selectedJob?.output ?? selectedJob?.path}</small></section><footer>{selectedJob?.output ? <button className="button primary" onClick={() => openPath(selectedJob.output!)}>打开结果</button> : null}{outputFolder ? <button className="button ghost" onClick={() => openPath(outputFolder)}>打开文件夹</button> : null}</footer></aside></div> : null}
+      {previewOpen ? <div className="drawer-layer" onMouseDown={(event) => { if (event.currentTarget === event.target) setPreviewOpen(false); }}><aside className="preview-drawer" aria-label="文件预览"><header><div><span>结果预览</span><b>{selectedJob?.name ?? "未选择文件"}</b></div><button className="icon-button" onClick={() => setPreviewOpen(false)} aria-label="关闭预览">×</button></header><FilePreview path={selectedJob?.output ?? selectedJob?.path} onOpenInReader={openReader} /><section className="preview-meta"><span>状态</span><b>{selectedJob ? STATUS_LABEL[selectedJob.status] : "无"}</b><p>{selectedJob?.detail}</p><QualityNotices notices={selectedJob?.notices} /><small>{selectedJob?.output ?? selectedJob?.path}</small></section><footer>{selectedJob?.output ? <button className="button primary" onClick={() => openPath(selectedJob.output!)}>打开结果</button> : null}{selectedJob?.output ? <button className="button ghost" onClick={() => revealPath(selectedJob.output!)}>定位</button> : null}{outputFolder ? <button className="button ghost" onClick={() => openPath(outputFolder)}>打开文件夹</button> : null}</footer></aside></div> : null}
       {showQuickPicker ? <QuickStartPicker presentationReady={presentationReady || engineStatus === undefined} onClose={() => setShowQuickPicker(false)} onSelect={(id) => { setShowQuickPicker(false); selectTool(id); }} /> : null}
       {toast ? <aside className={`result-toast ${toast.kind}`} role="status" aria-live="polite"><span className="toast-mark">{toast.kind === "success" ? "✓" : "!"}</span><div><b>{toast.title}</b><p>{toast.detail}</p><QualityNotices notices={toast.notices} compact /><small title={toast.path}>{toast.path}</small><div className="toast-actions"><button onClick={() => IS_TAURI ? invoke("reveal_path", { path: toast.path }) : undefined}>打开所在位置</button>{toast.kind === "success" ? <button onClick={() => openPath(toast.path)}>打开结果</button> : null}{toast.engineHelp ? <button onClick={() => { setToast(null); openEngineWizard("toast"); }}>安装转换引擎</button> : null}</div></div><button className="toast-close" onClick={() => setToast(null)} aria-label="关闭提示">×</button></aside> : null}
       {batchPasswordDialog}

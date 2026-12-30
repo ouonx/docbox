@@ -1,10 +1,13 @@
 // 水印与页码：选项、实时预览（PDF.js 渲染真实页面 + 与转换器同一套公式的 SVG 叠加）、模板。
 // 字段与 src-tauri/scripts/converter.py 的 stamp_pdf(options) 一一对应。
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { openLocalPdf } from "../reader/pdfjs";
 import { Icon } from "../icons/Icon";
+import { Slider } from "../components/Slider";
+import { fileName } from "../tools/formats";
+import { STAMP_TEXT as T } from "../text/stamp";
 
 export type Position9 = "top-left" | "top-center" | "top-right" | "center-left" | "center" | "center-right" | "bottom-left" | "bottom-center" | "bottom-right";
 export type EdgePosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
@@ -23,7 +26,7 @@ export type StampOptions = {
 
 export const DEFAULT_STAMP: StampOptions = {
   range: "all", custom: "", skipFirst: 0,
-  watermark: { text: "", image: "", position: "center", count: 12, size: 34, opacity: 0.18, imageOpacity: 0.16, angle: -35, font: "hei" },
+  watermark: { text: "内部资料", image: "", position: "center", count: 12, size: 34, opacity: 0.18, imageOpacity: 0.16, angle: -35, font: "hei" },
   pageNumber: { enabled: false, format: "cn", start: 1, position: "bottom-center", font: "hei", size: 11, totalMode: "numbered" },
   header: { text: "", align: "center" }, footer: { text: "", align: "center" }, edgeFont: "hei", edgeSize: 10,
 };
@@ -52,6 +55,13 @@ const POSITIONS9: { key: Position9; label: string }[] = [
   { key: "top-left", label: "左上" }, { key: "top-center", label: "顶部居中" }, { key: "top-right", label: "右上" },
   { key: "center-left", label: "左侧居中" }, { key: "center", label: "页面中央" }, { key: "center-right", label: "右侧居中" },
   { key: "bottom-left", label: "左下" }, { key: "bottom-center", label: "底部居中" }, { key: "bottom-right", label: "右下" },
+];
+
+type Look = Pick<StampOptions["watermark"], "count" | "size" | "opacity" | "angle">;
+const PRESETS: (Look & { label: string })[] = [
+  { label: T.presetOne, count: 1, size: 46, opacity: 0.16, angle: -25 },
+  { label: T.presetFour, count: 4, size: 30, opacity: 0.18, angle: -30 },
+  { label: T.presetAll, count: 12, size: 34, opacity: 0.18, angle: -35 },
 ];
 
 // —— 与转换器一致的几何计算（PDF 坐标，y 向上） ——
@@ -116,7 +126,7 @@ const mergeOptions = (value: Partial<StampOptions>): StampOptions => ({
 
 type Rendered = { url: string; width: number; height: number; pages: number };
 
-export function StampSettings({ options, onChange, sourcePath, password }: { options: StampOptions; onChange: (next: StampOptions) => void; sourcePath: string | null; password: string }) {
+export function StampSettings({ options, onChange, sourcePath, password, before, after }: { options: StampOptions; onChange: (next: StampOptions) => void; sourcePath: string | null; password: string; /** 工具页放在设置列开头的文件列表、结尾的同名文件设置 */ before?: ReactNode; after?: ReactNode }) {
   const [templates, setTemplates] = useState<Template[]>(readTemplates);
   const [templateName, setTemplateName] = useState("");
   const [previewPage, setPreviewPage] = useState(1);
@@ -204,61 +214,69 @@ export function StampSettings({ options, onChange, sourcePath, password }: { opt
   const y = (value: number) => H - value;
   const wm = options.watermark;
 
+  const isLook = (look: Look) => (Object.keys(look) as (keyof Look)[]).every((key) => wm[key] === look[key]);
+
   return (
     <div className="stamp-settings">
+      <div className="stamp-fields">
+      {before}
       <section className="stamp-block">
-        <h4>水印</h4>
-        <label className="field"><span>水印文字</span><input value={wm.text} onChange={(event) => mark({ text: event.currentTarget.value })} placeholder="例如：内部资料 / FNT" /></label>
-        <div className="watermark-presets"><span>快速样式</span><div>
-          <button onClick={() => mark({ count: 1, position: "center", size: 46, opacity: 0.16, angle: -25 })}>居中淡印</button>
-          <button onClick={() => mark({ count: 4, size: 30, opacity: 0.18, angle: -30 })}>四处标记</button>
-          <button className="recommended" onClick={() => mark({ count: 12, size: 34, opacity: 0.18, angle: -35 })}>斜向铺满页面</button>
-        </div></div>
+        <h4>{T.mark}</h4>
+        <label className="field"><span>{T.text}</span><input value={wm.text} onChange={(event) => mark({ text: event.currentTarget.value })} placeholder={T.none} /></label>
+        <div className="stamp-presets">{PRESETS.map(({ label, ...look }) => <button key={label} aria-pressed={isLook(look)} className={isLook(look) ? "active" : ""} onClick={() => mark({ ...look, position: "center" })}>{label}</button>)}</div>
         <div className="stamp-grid">
-          <label className="field compact-range"><span>平铺密度 <b>{wm.count === 1 ? "单个" : `${wm.count} 个`}</b></span><input type="range" min="1" max="36" value={wm.count} onChange={(event) => mark({ count: Number(event.currentTarget.value) })} /></label>
-          {wm.count === 1 ? <label className="field"><span>位置</span><select value={wm.position} onChange={(event) => mark({ position: event.currentTarget.value as Position9 })}>{POSITIONS9.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label> : null}
-          <label className="field compact-range"><span>文字大小 <b>{wm.size} pt</b></span><input type="range" min="10" max="120" value={wm.size} onChange={(event) => mark({ size: Number(event.currentTarget.value) })} /></label>
-          <label className="field compact-range"><span>透明度 <b>{Math.round(wm.opacity * 100)}%</b></span><input type="range" min="5" max="70" value={Math.round(wm.opacity * 100)} onChange={(event) => mark({ opacity: Number(event.currentTarget.value) / 100 })} /></label>
-          <label className="field compact-range"><span>旋转角度 <b>{wm.angle}°</b></span><input type="range" min="-90" max="90" step="5" value={wm.angle} onChange={(event) => mark({ angle: Number(event.currentTarget.value) })} /></label>
-          <label className="field"><span>字体</span><select value={wm.font} onChange={(event) => mark({ font: event.currentTarget.value as FontKey })}>{FONTS.map((font) => <option key={font.key} value={font.key}>{font.label}</option>)}</select></label>
+          <Slider label={T.count} unit={T.countUnit} min={1} max={36} value={wm.count} onChange={(count) => mark({ count })} />
+          <Slider label={T.size} unit=" pt" min={10} max={120} value={wm.size} onChange={(size) => mark({ size })} />
+          <Slider label={T.opacity} unit="%" min={5} max={70} value={Math.round(wm.opacity * 100)} onChange={(value) => mark({ opacity: value / 100 })} />
+          <Slider label={T.angle} unit="°" min={-90} max={90} step={5} value={wm.angle} onChange={(angle) => mark({ angle })} />
+          <label className="field"><span>{T.font}</span><select value={wm.font} onChange={(event) => mark({ font: event.currentTarget.value as FontKey })}>{FONTS.map((font) => <option key={font.key} value={font.key}>{font.label}</option>)}</select></label>
+          {wm.count === 1 ? <label className="field"><span>{T.position}</span><select value={wm.position} onChange={(event) => mark({ position: event.currentTarget.value as Position9 })}>{POSITIONS9.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label> : null}
         </div>
-        <label className="field watermark-image-field"><span>图片 / 图案水印</span><div className="field-with-button"><input value={wm.image} readOnly placeholder="可选择 Logo、印章或自定义图案" /><button onClick={() => void pickImage()}>选择图片</button></div><small>按上面的密度、角度排列，透明度 {Math.round(wm.imageOpacity * 100)}%。</small>{wm.image ? <button className="inline-clear" onClick={() => mark({ image: "" })}>清除图片水印</button> : null}</label>
+        <div className="field"><span>{T.image}{wm.image ? <button className="text-link" onClick={() => mark({ image: "" })}>{T.imageClear}</button> : null}</span><button className="picker" title={wm.image} onClick={() => void pickImage()}><span>{wm.image ? fileName(wm.image) : T.imagePick}</span><Icon name="image" size={16} /></button></div>
+        {wm.image ? <Slider label={T.imageOpacity} unit="%" min={5} max={70} value={Math.round(wm.imageOpacity * 100)} onChange={(value) => mark({ imageOpacity: value / 100 })} /> : null}
       </section>
 
       <section className="stamp-block">
-        <h4>页码</h4>
-        <label className="check-field"><input type="checkbox" checked={options.pageNumber.enabled} onChange={(event) => numbering({ enabled: event.currentTarget.checked })} /><span><b>添加页码</b><small>按下方范围连续编号</small></span></label>
+        <label className="stamp-switch"><input type="checkbox" checked={options.pageNumber.enabled} onChange={(event) => numbering({ enabled: event.currentTarget.checked })} />{T.number}</label>
         {options.pageNumber.enabled ? <div className="stamp-grid">
-          <label className="field"><span>格式</span><select value={options.pageNumber.format} onChange={(event) => numbering({ format: event.currentTarget.value as StampOptions["pageNumber"]["format"] })}>{FORMATS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
-          <label className="field"><span>起始数字</span><input type="number" min="0" max="99999" value={options.pageNumber.start} onChange={(event) => numbering({ start: Math.max(0, Math.min(99999, Number(event.currentTarget.value) || 0)) })} /></label>
-          <label className="field"><span>位置</span><select value={options.pageNumber.position} onChange={(event) => numbering({ position: event.currentTarget.value as EdgePosition })}>{EDGE_POSITIONS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
-          <label className="field"><span>字体</span><select value={options.pageNumber.font} onChange={(event) => numbering({ font: event.currentTarget.value as FontKey })}>{FONTS.map((font) => <option key={font.key} value={font.key}>{font.label}</option>)}</select></label>
-          <label className="field"><span>字号</span><input type="number" min="6" max="48" value={options.pageNumber.size} onChange={(event) => numbering({ size: Math.max(6, Math.min(48, Number(event.currentTarget.value) || 11)) })} /></label>
-          {options.pageNumber.format === "of-total" ? <label className="field"><span>“共 N 页”的 N</span><select value={options.pageNumber.totalMode} onChange={(event) => numbering({ totalMode: event.currentTarget.value as "numbered" | "all" })}><option value="numbered">参与编号的页数</option><option value="all">文件总页数</option></select></label> : null}
+          <label className="field"><span>{T.format}</span><select value={options.pageNumber.format} onChange={(event) => numbering({ format: event.currentTarget.value as StampOptions["pageNumber"]["format"] })}>{FORMATS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
+          <label className="field"><span>{T.position}</span><select value={options.pageNumber.position} onChange={(event) => numbering({ position: event.currentTarget.value as EdgePosition })}>{EDGE_POSITIONS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
+          <label className="field"><span>{T.from}</span><input type="number" min="0" max="99999" value={options.pageNumber.start} onChange={(event) => numbering({ start: Math.max(0, Math.min(99999, Number(event.currentTarget.value) || 0)) })} /></label>
+          <label className="field"><span>{T.fontSize}</span><input type="number" min="6" max="48" value={options.pageNumber.size} onChange={(event) => numbering({ size: Math.max(6, Math.min(48, Number(event.currentTarget.value) || 11)) })} /></label>
+          <label className="field"><span>{T.font}</span><select value={options.pageNumber.font} onChange={(event) => numbering({ font: event.currentTarget.value as FontKey })}>{FONTS.map((font) => <option key={font.key} value={font.key}>{font.label}</option>)}</select></label>
+          {options.pageNumber.format === "of-total" ? <label className="field"><span>{T.total}</span><select value={options.pageNumber.totalMode} onChange={(event) => numbering({ totalMode: event.currentTarget.value as "numbered" | "all" })}><option value="numbered">{T.totalNumbered}</option><option value="all">{T.totalAll}</option></select></label> : null}
         </div> : null}
       </section>
 
       <section className="stamp-block">
-        <h4>页眉页脚</h4>
+        <h4>{T.edges}</h4>
         <div className="stamp-grid">
-          <label className="field"><span>页眉</span><input value={options.header.text} onChange={(event) => set({ header: { ...options.header, text: event.currentTarget.value } })} placeholder="可用 {page} {total}" /></label>
-          <label className="field"><span>页眉对齐</span><select value={options.header.align} onChange={(event) => set({ header: { ...options.header, align: event.currentTarget.value as "left" } })}><option value="left">左</option><option value="center">中</option><option value="right">右</option></select></label>
-          <label className="field"><span>页脚</span><input value={options.footer.text} onChange={(event) => set({ footer: { ...options.footer, text: event.currentTarget.value } })} placeholder="例如：内部资料 请勿外传" /></label>
-          <label className="field"><span>页脚对齐</span><select value={options.footer.align} onChange={(event) => set({ footer: { ...options.footer, align: event.currentTarget.value as "left" } })}><option value="left">左</option><option value="center">中</option><option value="right">右</option></select></label>
-          <label className="field"><span>页眉页脚字体</span><select value={options.edgeFont} onChange={(event) => set({ edgeFont: event.currentTarget.value as FontKey })}>{FONTS.map((font) => <option key={font.key} value={font.key}>{font.label}</option>)}</select></label>
-          <label className="field"><span>字号</span><input type="number" min="6" max="36" value={options.edgeSize} onChange={(event) => set({ edgeSize: Math.max(6, Math.min(36, Number(event.currentTarget.value) || 10)) })} /></label>
+          {(["header", "footer"] as const).map((edge) => <div className="field" key={edge}><span>{T[edge]}</span><div className="edge-row"><input value={options[edge].text} onChange={(event) => set({ [edge]: { ...options[edge], text: event.currentTarget.value } })} placeholder={T.none} aria-label={T[edge]} /><select value={options[edge].align} aria-label={T.align(T[edge])} onChange={(event) => set({ [edge]: { ...options[edge], align: event.currentTarget.value as "left" } })}><option value="left">{T.left}</option><option value="center">{T.center}</option><option value="right">{T.right}</option></select></div></div>)}
+          {options.header.text || options.footer.text ? <>
+            <label className="field"><span>{T.font}</span><select value={options.edgeFont} onChange={(event) => set({ edgeFont: event.currentTarget.value as FontKey })}>{FONTS.map((font) => <option key={font.key} value={font.key}>{font.label}</option>)}</select></label>
+            <label className="field"><span>{T.fontSize}</span><input type="number" min="6" max="36" value={options.edgeSize} onChange={(event) => set({ edgeSize: Math.max(6, Math.min(36, Number(event.currentTarget.value) || 10)) })} /></label>
+          </> : null}
         </div>
+        <small className="stamp-note">{T.edgeNote}</small>
       </section>
 
       <section className="stamp-block">
-        <h4>应用范围</h4>
+        <h4>{T.range}</h4>
         <div className="stamp-grid">
-          <label className="field"><span>页面</span><select value={options.range} onChange={(event) => set({ range: event.currentTarget.value as StampOptions["range"] })}><option value="all">全部页面</option><option value="odd">奇数页</option><option value="even">偶数页</option><option value="custom">自定义</option></select></label>
-          <label className="field"><span>跳过封面（前几页）</span><input type="number" min="0" max="99" value={options.skipFirst} onChange={(event) => set({ skipFirst: Math.max(0, Math.min(99, Number(event.currentTarget.value) || 0)) })} /></label>
+          <label className="field"><span>{T.pages}</span><select value={options.range} onChange={(event) => set({ range: event.currentTarget.value as StampOptions["range"] })}><option value="all">{T.rangeAll}</option><option value="odd">{T.rangeOdd}</option><option value="even">{T.rangeEven}</option><option value="custom">{T.rangeCustom}</option></select></label>
+          <label className="field"><span>{T.skip}</span><input type="number" min="0" max="99" value={options.skipFirst} onChange={(event) => set({ skipFirst: Math.max(0, Math.min(99, Number(event.currentTarget.value) || 0)) })} /></label>
         </div>
-        {options.range === "custom" ? <label className="field"><span>自定义页码</span><input value={options.custom} onChange={(event) => set({ custom: event.currentTarget.value })} placeholder="例如 1-3,5,8-" /><small>按文件中的实际页序（第 1 张起）。</small></label> : null}
-        {targetError ? <p className="error-text">{targetError}</p> : pages ? <small className="stamp-range-hint">共 {pages} 页，将处理 {targetList.length} 页{targetList.length ? `（第 ${targetList.slice(0, 6).join("、")}${targetList.length > 6 ? "…" : ""} 张）` : ""}</small> : null}
+        {options.range === "custom" ? <label className="field"><span>{T.customPages}</span><input value={options.custom} onChange={(event) => set({ custom: event.currentTarget.value })} placeholder={T.customHint} /><small>{T.customNote}</small></label> : null}
+        {targetError ? <p className="error-text">{targetError}</p> : pages && targetList.length < pages ? <small className="stamp-note">{T.targets(pages, targetList.length)}</small> : null}
       </section>
+
+      <section className="stamp-block stamp-templates">
+        <h4>{T.templates}</h4>
+        <div className="field-with-button"><input value={templateName} onChange={(event) => setTemplateName(event.currentTarget.value)} placeholder={T.templateName} aria-label={T.templateName} maxLength={30} /><button onClick={saveTemplate}>{T.templateSave}</button></div>
+        {templates.length ? <ul>{templates.map((item) => <li key={item.name}><button onClick={() => onChange(mergeOptions(item.options))} title={T.templateUse}>{item.name}</button><button className="text-link muted" onClick={() => removeTemplate(item.name)}>{T.templateRemove}</button></li>)}</ul> : <small className="stamp-note">{T.templateNote}</small>}
+      </section>
+      {after}
+      </div>
 
       <section className="watermark-preview-card" onKeyDown={(event) => {
         // ← → 翻页（滑动条与输入框自己处理方向键）
@@ -267,9 +285,9 @@ export function StampSettings({ options, onChange, sourcePath, password }: { opt
         if (event.key === "ArrowLeft") { event.preventDefault(); goPage(previewPage - 1); }
         if (event.key === "ArrowRight") { event.preventDefault(); goPage(previewPage + 1); }
       }}>
-        <header><b>实时预览</b><span>{rendered ? <>第 <input className="stamp-preview-page" type="number" min="1" max={pages} value={previewPage} onChange={(event) => goPage(Number(event.currentTarget.value) || 1)} aria-label="预览页码" /> / {pages} 页</> : "选择 PDF 后显示真实页面"}</span></header>
-        <div className="stamp-preview" style={{ aspectRatio: `${W} / ${H}` }}>
-          {rendered ? <img src={rendered.url} alt="" /> : <div className="mock-document-lines"><i /><i /><i /><i /><i /></div>}
+        <header><b>{T.preview}</b><span>{rendered ? <>第 <input className="stamp-preview-page" type="number" min="1" max={pages} value={previewPage} onChange={(event) => goPage(Number(event.currentTarget.value) || 1)} aria-label="预览页码" /> / {pages} 页</> : T.previewEmpty}</span></header>
+        <div className="stamp-stage"><div className="stamp-preview" style={{ aspectRatio: `${W} / ${H}`, "--ratio": W / H } as CSSProperties}>
+          {rendered ? <img src={rendered.url} alt="" /> : <div className="mock-document-lines">{Array.from({ length: 22 }, (_, index) => <i key={index} />)}</div>}
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
             {(!rendered || included) && wm.text ? watermarkPoints(W, H, wm.position, wm.count).map(([x, py], index) => (
               <text key={index} transform={`translate(${x} ${y(py)}) rotate(${wm.angle})`} y={wm.size * 0.32} textAnchor="middle" fontSize={wm.size} fontFamily={fontCss(wm.font)} fill="#40474d" fillOpacity={wm.opacity}>{wm.text}</text>
@@ -293,7 +311,7 @@ export function StampSettings({ options, onChange, sourcePath, password }: { opt
               return <text key={vertical} x={x} y={y(py)} textAnchor={anchor} fontSize={options.edgeSize} fontFamily={fontCss(options.edgeFont)} fill="#4d4d4d">{edge.text.trim().replace(/\{page\}/g, String(n)).replace(/\{total\}/g, String(rendered ? total : 8))}</text>;
             }) : null}
           </svg>
-        </div>
+        </div></div>
         {rendered && pages > 0 ? <>
           {!included ? <p className="stamp-skip-note" role="status">第 {previewPage} 页不在所选范围内，这一页不会添加。</p> : null}
           <div className="stamp-pager">
@@ -305,12 +323,6 @@ export function StampSettings({ options, onChange, sourcePath, password }: { opt
           <div className="stamp-pager-legend"><span><i className="on" />添加（{targetList.length} 页）</span><span><i />跳过（{pages - targetList.length} 页）</span><span className="grow" /><small>← → 翻页</small></div>
         </> : null}
         {previewError ? <small className="error-text">{previewError}</small> : null}
-      </section>
-
-      <section className="stamp-block stamp-templates">
-        <h4>模板</h4>
-        <div className="field-with-button"><input value={templateName} onChange={(event) => setTemplateName(event.currentTarget.value)} placeholder="模板名称" maxLength={30} /><button onClick={saveTemplate}>保存当前设置</button></div>
-        {templates.length ? <ul>{templates.map((item) => <li key={item.name}><button onClick={() => onChange(mergeOptions(item.options))} title="套用此模板">{item.name}</button><button className="inline-clear" onClick={() => removeTemplate(item.name)}>删除</button></li>)}</ul> : <small>保存后可一键套用（只保存在本机）。</small>}
       </section>
     </div>
   );

@@ -41,12 +41,6 @@
 .docbox-app .page-content.reader-content { padding: 0; overflow: hidden; }
 
 /* 页面标题区（各页共用） */
-.docbox-app .page-intro { margin-bottom: 16px; }
-.docbox-app .page-intro h1 { font-size: var(--db-fs-title); }
-.docbox-app .page-intro > p:not(.eyebrow) { margin-top: 4px; color: var(--db-mute); font-size: var(--db-fs-small); }
-.docbox-app .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 18px 0 10px; }
-.docbox-app .section-heading p { margin-top: 2px; color: var(--db-faint); font-size: var(--db-fs-small); }
-.docbox-app .section-heading > span { color: var(--db-faint); font-size: var(--db-fs-caption); }
 
 @media (max-width: 860px) {
   .docbox-app.app-shell { grid-template-columns: var(--db-rail-w) minmax(0, 1fr); }

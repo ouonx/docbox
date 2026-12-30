@@ -27,11 +27,11 @@ export function paperAct(id: ToolId | null): PaperAct {
 type Picture = { url: string; ratio: number };
 
 /** 第一页的样子。加密、读不出或不是 PDF / 图片时返回 null，由示意纸代替。 */
-function useFirstPage(path: string): Picture | null {
+function useFirstPage(path: string | null): Picture | null {
   const [picture, setPicture] = useState<Picture | null>(null);
   useEffect(() => {
     setPicture(null);
-    if (!IS_TAURI) return;
+    if (!IS_TAURI || !path) return;
     let alive = true;
     let made: string | null = null;
     if (isImage(path)) {
@@ -67,8 +67,9 @@ function PlainPage({ name }: { name: string }) {
   return <span className="paper-plain"><b>{name.replace(/\.[^.]+$/, "")}</b>{[92, 100, 96, 70, 0, 100, 94, 98, 60, 0, 97, 100, 45].map((width, i) => <i key={i} style={{ width: `${width}%` }} />)}</span>;
 }
 
-export function DemoPaper({ path, tool }: { path: string; tool: ToolId | null }) {
-  const picture = useFirstPage(path);
+/** sample：path 只是示例名字，不去读文件。 */
+export function DemoPaper({ path, tool, sample = false }: { path: string; tool: ToolId | null; sample?: boolean }) {
+  const picture = useFirstPage(sample ? null : path);
   const act = paperAct(tool);
   // 动作收回时，标牌上的字不跟着变
   const [badge, setBadge] = useState("PDF");

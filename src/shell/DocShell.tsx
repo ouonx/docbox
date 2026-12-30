@@ -25,11 +25,13 @@ type Props = {
 };
 
 export function DocShell({ active, mode, onMode, status, children, toolsRef }: Props) {
+  // 没打开文件时不摆模式按钮和状态栏，整块留给空页
+  if (!active) return <div className="doc-shell"><div className="doc-body">{children}</div></div>;
   return (
     <div className="doc-shell">
       <div className="doc-modes" role="toolbar" aria-label="文档模式">
         {DOC_MODES.map((item) => (
-          <button key={item.id} className={item.id === mode ? "doc-mode active" : "doc-mode"} aria-pressed={item.id === mode} onClick={() => onMode(item.id)} disabled={!active} title={item.hint}>
+          <button key={item.id} className={item.id === mode ? "doc-mode active" : "doc-mode"} aria-pressed={item.id === mode} onClick={() => onMode(item.id)} title={item.hint}>
             <Icon name={item.icon} size={16} />{item.label}
           </button>
         ))}

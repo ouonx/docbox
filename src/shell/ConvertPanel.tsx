@@ -194,7 +194,7 @@ export function ConvertPanel(props: Props) {
       <p className="convert-desc">{tool.description}</p>
       <div className="convert-file" title={path ?? ""}><Icon name="picture_as_pdf" size={15} /><span>{path ? baseName(path) : "未打开文档"}</span>{pages ? <em>{pages} 页</em> : null}</div>
       <fieldset className="convert-settings" disabled={running}>
-        <ToolSettings toolId={toolId} options={options} onChange={onOptionsChange} stampSource={path ? { path, name: baseName(path), password: documentPassword } : null} inDocument />
+        <ToolSettings toolId={toolId} options={options} onChange={onOptionsChange} stampSource={path ? { path, name: baseName(path), password: documentPassword } : null} />
       </fieldset>
       <div className="field convert-save">
         <span>保存到</span>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { SettingRow } from "../pages/SettingsPage";
+import { DEFAULT_APP_TEXT as T } from "../text/pages";
 
 type AssociationStatus = { registered: boolean; stale: boolean; isDefault: boolean; currentProgId: string | null };
 
@@ -32,29 +34,13 @@ export function DefaultAppSetting({ available }: { available: boolean }) {
   }
 
   const enabled = Boolean(status?.registered);
-  return (
-    <section className="settings-section">
-      <header><span>06</span><div><h2>PDF 打开方式</h2><p>可以让双击 PDF 时直接用 DocBox 阅读器打开。默认关闭。</p></div></header>
-      <label className="check-field">
-        <input type="checkbox" checked={enabled} disabled={!available || busy} onChange={(event) => void toggle(event.currentTarget.checked)} />
-        <span><b>设为默认 PDF 打开程序</b><small>开启后 DocBox 会出现在“打开方式”中，并打开 Windows“默认应用”页面，请在其中把 .pdf 选为 DocBox（Windows 规定必须由你亲自选择）。关闭后撤销 DocBox 的注册。</small></span>
-      </label>
-      {!available ? <p className="setting-note neutral"><b>仅桌面版可用</b></p> : null}
-      {available && status ? (
-        <div className="settings-action-row">
-          <div><b>{status.isDefault ? "DocBox 已是默认 PDF 程序" : enabled ? "已注册，尚未设为默认" : "未注册"}</b><small>{status.stale ? "注册的程序位置已变化，请关闭后重新开启。" : status.isDefault ? "双击 PDF 会在 DocBox 阅读器中打开。" : enabled ? "在 Windows“默认应用”中选择 DocBox 后生效。" : "双击 PDF 时使用你原来的默认程序。"}</small></div>
-          {enabled && !status.isDefault ? <button className="button ghost" onClick={() => invoke("open_default_apps_settings").catch((reason) => setError(String(reason)))}>打开 Windows 设置</button> : null}
-        </div>
-      ) : null}
-      {available && !status?.isDefault ? (
-        <details className="default-app-guide" open={enabled && !status?.isDefault}>
-          <summary>在 Windows 中怎么选 DocBox？</summary>
-          <DefaultAppGuide />
-        </details>
-      ) : null}
-      {error ? <p className="error-text">{error}</p> : null}
-    </section>
-  );
+  const note = !available ? T.desktopOnly : status?.stale ? T.stale : status?.isDefault ? T.isDefault : enabled ? T.pending : T.idle;
+  return <>
+    <SettingRow label title={T.title} note={note}><input type="checkbox" className="switch" checked={enabled} disabled={!available || busy} onChange={(event) => void toggle(event.currentTarget.checked)} /></SettingRow>
+    {enabled && !status?.isDefault ? <p className="setting-foot"><button className="text-link" onClick={() => invoke("open_default_apps_settings").catch((reason) => setError(String(reason)))}>{T.goWindows}</button></p> : null}
+    {available && !status?.isDefault ? <details className="default-app-guide" open={enabled}><summary>{T.how}</summary><DefaultAppGuide /></details> : null}
+    {error ? <p className="error-text">{error}</p> : null}
+  </>;
 }
 
 /** Windows 11“默认应用”里的三步示意图（示意，不是系统截图）。 */
