@@ -1,5 +1,5 @@
 // 自定义标题栏：窗口无原生边框（decorations: false），
-// 一条深色顶栏放应用图标、首页、文档标签页、查找工具与最小化/最大化/关闭。
+// 一条深色顶栏放应用图标、首页、文档标签页与最小化/最大化/关闭。
 // 空白处可拖动（data-tauri-drag-region，双击最大化/还原由 Tauri 处理）；
 // 窗口阴影与边缘缩放由 Tauri 对无边框窗口自动提供；悬停最大化按钮时请求 Windows 11 贴靠布局浮层。
 import { useEffect, useRef, useState } from "react";
@@ -19,6 +19,7 @@ type Props = {
   onSelectTab: (path: string) => void;
   onCloseTab: (path: string) => void;
   onOpen: () => void;
+  /** Ctrl K 查找工具 */
   onSearch: () => void;
   /** 关闭窗口前确认（如未保存的标注）；返回 false 取消关闭。Alt+F4 同样经过这里。 */
   beforeClose: () => Promise<boolean>;
@@ -89,7 +90,6 @@ export function TitleBar({ homeActive, tabs, active, onHome, onSelectTab, onClos
         <button className="titlebar-add" onClick={onOpen} title="打开 PDF" aria-label="打开 PDF"><Icon name="add" size={16} /></button>
       </nav>
       <span className="titlebar-drag" data-tauri-drag-region />
-      <button className="titlebar-search" onClick={onSearch} title="查找工具（Ctrl K）"><Icon name="search" size={15} /><span>查找工具</span><kbd>Ctrl K</kbd></button>
       <div className="titlebar-controls">
         <button className="titlebar-control" onClick={() => void win?.minimize()} aria-label="最小化" title="最小化"><span aria-hidden="true">{""}</span></button>
         <button className="titlebar-control" onClick={() => { clearSnap(); void win?.toggleMaximize(); }} onMouseEnter={armSnap} onMouseLeave={clearSnap} aria-label={maximized ? "向下还原" : "最大化"}><span aria-hidden="true">{maximized ? "" : ""}</span></button>

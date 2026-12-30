@@ -1,4 +1,4 @@
-/* 自定义标题栏：窗口无原生边框，一条深色顶栏放图标、首页、文档标签页、查找与窗口按钮。 */
+/* 自定义标题栏：窗口无原生边框，一条深色顶栏放图标、首页、文档标签页与窗口按钮。 */
 .docbox-app .titlebar { grid-column: 1 / -1; height: var(--db-titlebar-h); min-width: 0; display: flex; align-items: stretch; background: var(--db-canvas); border-bottom: 1px solid var(--db-line); user-select: none; -webkit-user-select: none; }
 .docbox-app .titlebar-brand { flex: none; width: 46px; display: grid; place-items: center; }
 .docbox-app .titlebar-brand .brand-box { width: 20px; height: 20px; pointer-events: none; }
@@ -18,11 +18,6 @@
 /* 可拖动空白：至少留 48px，保证标签很多时也能拖动窗口 */
 .docbox-app .titlebar-drag { flex: 1 0 48px; }
 
-.docbox-app .titlebar-search { flex: 0 1 240px; min-width: 0; align-self: center; height: calc(var(--db-titlebar-h) - 12px); display: flex; align-items: center; gap: 7px; margin-right: 10px; padding: 0 8px 0 10px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-faint); font-size: var(--db-fs-small); text-align: left; }
-.docbox-app .titlebar-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .titlebar-search kbd { flex: none; padding: 0 5px; border: 1px solid var(--db-line); border-radius: 4px; font-family: inherit; font-size: var(--db-fs-caption); line-height: 16px; }
-.docbox-app .titlebar-search:hover { border-color: var(--db-float-line); color: var(--db-mute); }
-
 /* 窗口按钮：尺寸与 Windows 11 一致，字形用系统 Segoe Fluent Icons（不打包） */
 .docbox-app .titlebar-controls { flex: none; display: flex; }
 .docbox-app .titlebar-control { width: 46px; height: 100%; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--db-mute); font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; font-size: 10px; }
@@ -31,8 +26,6 @@
 .docbox-app .titlebar-control:focus-visible { outline-offset: -2px; }
 
 @media (max-width: 860px) {
-  .docbox-app .titlebar-search span, .docbox-app .titlebar-search kbd { display: none; }
-  .docbox-app .titlebar-search { flex: none; width: 32px; justify-content: center; padding: 0; }
   .docbox-app .titlebar-tab.home span { display: none; }
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { openLocalPdf, renderThumbnail, RenderQueue } from "../reader/pdfjs";
-import type { ToolDefinition, ToolId } from "../product";
+import type { ToolId } from "../product";
 import { GROUP_COPY, TOOLS } from "../product";
 import { BRAND } from "../brand";
 import { GROUP_ICONS, Icon, TOOL_ICONS } from "../icons/Icon";
@@ -18,72 +18,6 @@ export function FntMark({ compact = false }: { compact?: boolean }) {
       <span className="brand-glyph" aria-hidden="true" />
       {compact ? null : <div><b>{BRAND.name}</b><small>{BRAND.chineseName}</small></div>}
     </div>
-  );
-}
-
-export function ToolGrid({ tools, onSelect }: { tools: ToolDefinition[]; onSelect: (id: ToolId) => void }) {
-  return (
-    <div className="tool-grid">
-      {tools.map((tool) => (
-        <button className="tool-card" key={tool.id} onClick={() => onSelect(tool.id)}>
-          <span className="tool-icon"><Icon name={TOOL_ICONS[tool.id]} /></span>
-          <span className="tool-copy">
-            <span className="tool-title">{tool.title}{tool.badge ? <em>{tool.badge}</em> : null}</span>
-            <span className="tool-description">{tool.description}</span>
-            <span className="tool-formats">{tool.accepts}</span>
-          </span>
-          <span className="tool-arrow" aria-hidden="true"><Icon name="keyboard_arrow_down" size={16} className="rot-270" /></span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function HomeToolBoard({ engineStatus, presentationReady, onSelect }: { engineStatus: EngineStatus | null | undefined; presentationReady: boolean; onSelect: (id: ToolId) => void }) {
-  const groups = Object.keys(GROUP_COPY) as Array<keyof typeof GROUP_COPY>;
-  const lockedTool = (id: ToolId) => PRESENTATION_TOOLS.has(id) && engineStatus !== undefined && !presentationReady;
-  return (
-    <section className="home-section home-tool-board">
-      <header className="home-section-head"><h2>工具</h2><span>{TOOLS.length} 个</span></header>
-      <div className="function-groups">
-        {groups.map((group) => {
-          const tools = TOOLS.filter((tool) => tool.group === group);
-          return (
-            <article className="function-group" key={group}>
-              <header><span className="function-group-icon"><Icon name={GROUP_ICONS[group]} size={18} /></span><h3>{GROUP_COPY[group].title}</h3></header>
-              <div className="function-chips">
-                {tools.map((tool) => {
-                  const locked = lockedTool(tool.id);
-                  return <button key={tool.id} className={locked ? "function-chip locked" : "function-chip"} onClick={() => (locked ? openEngineWizard("home-tool") : onSelect(tool.id))} title={locked ? "需要 WPS 或 LibreOffice，点击打开安装向导" : tool.description}>{locked ? <Icon name="lock" size={12} /> : null}{tool.title.replace(/^PDF 转 /, "转 ").replace(/ 转 PDF$/, "")}</button>;
-                })}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-/** 首页“转换引擎”卡片：保留引擎状态与“PPT 需要 Office/WPS”提示。 */
-export function EngineCard({ engineStatus, engineError, detecting, presentationReady, onRedetect, onOpenSettings, onAbout }: { engineStatus: EngineStatus | null | undefined; engineError?: string | null; detecting: boolean; presentationReady: boolean; onRedetect: () => void; onOpenSettings: () => void; onAbout: () => void }) {
-  const has = (...ids: string[]) => ids.some((id) => engineStatus?.engines[id]?.available);
-  const state = (ok: boolean, okText = "已安装", missing = "未检测到") => engineStatus === undefined ? { text: "检测中", tone: "pending" } : engineStatus === null ? { text: "未知", tone: "missing" } : ok ? { text: okText, tone: "ok" } : { text: missing, tone: "missing" };
-  const advice = engineAdvice(engineStatus, engineError)[0];
-  const rows = [
-    { label: "Microsoft Office", ...groupState(engineStatus, "office") },
-    { label: "WPS", ...groupState(engineStatus, "wps") },
-    { label: "内置 PDF / OCR", text: "可用", tone: "ok" },
-    { label: "LibreOffice（可选）", ...state(has("libreoffice"), "已安装", "未使用") },
-  ];
-  return (
-    <section className="engine-card">
-      <header><h2>转换引擎</h2><button className="text-link" onClick={onRedetect} disabled={detecting}>{detecting ? "检测中…" : "检测"}</button></header>
-      <ul>{rows.map((row) => <li key={row.label}><span>{row.label}</span><b className={`tone-${row.tone}`}>{row.text}</b></li>)}</ul>
-      {advice ? <p className="engine-card-warn"><Icon name="info" size={14} /><span><b>{advice.title}</b>{advice.tone === "warn" ? "，到设置里看怎么处理。" : "：PPT 转不了，Word、Excel 只能用简易版式。装一个免费的 WPS 或 LibreOffice 就能完整转换。"}</span>{advice.tone === "warn" ? <button className="text-link" onClick={onOpenSettings}>查看</button> : <button className="text-link" onClick={() => openEngineWizard("home")}>安装转换引擎</button>}</p>
-        : engineStatus !== undefined && !presentationReady ? <p className="engine-card-warn"><Icon name="info" size={14} />PPT 需要 Office、WPS 或 LibreOffice；Word、Excel 会使用内置简易版式。<button className="text-link" onClick={() => openEngineWizard("home")}>安装转换引擎</button></p> : null}
-      <footer><span>{BRAND.name} {BRAND.version}</span><button className="text-link" onClick={onAbout}>关于</button></footer>
-    </section>
   );
 }
 
@@ -156,6 +90,11 @@ export function RecentFiles({ files, onOpen, onClear }: { files: RecentFile[]; o
 
 export function QuickStartPicker({ presentationReady, onClose, onSelect }: { presentationReady: boolean; onClose: () => void; onSelect: (id: ToolId) => void }) {
   const groups = Object.keys(GROUP_COPY) as Array<keyof typeof GROUP_COPY>;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); onClose(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
     <div className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="quick-picker-title" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
       <section className="quick-picker-card">

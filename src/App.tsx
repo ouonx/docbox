@@ -6,7 +6,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { ConfirmHost, confirmDialog as askConfirm } from "./components/ConfirmDialog";
 import { TitleBar } from "./shell/TitleBar";
 import { openPath, openUrl } from "@tauri-apps/plugin-opener";
-import { AboutContent, EngineCard, GuideContent, HomeToolBoard, RecentFiles, type RecentFile, QuickStartPicker, SettingsContent, ToolGrid, WelcomeGuide, type UiFont, type UiSize } from "./components/ProductUi";
+import { AboutContent, GuideContent, RecentFiles, type RecentFile, QuickStartPicker, SettingsContent, WelcomeGuide, type UiFont, type UiSize } from "./components/ProductUi";
 import { BRAND } from "./brand";
 import { QualityNotices, normalizeNotices, type QualityNoticeItem } from "./components/QualityNotice";
 import { BatchQueue } from "./components/BatchQueue";
@@ -22,6 +22,9 @@ import { ConvertPanel, type DocConversionRecord } from "./shell/ConvertPanel";
 import { DEFAULT_STAMP, stampIsEmpty, type StampOptions } from "./stamp/StampSettings";
 import { commandResult, engineSuffix, PER_FILE, runPerFileTool, TO_PDF_TOOLS, type CommandResult, type CompressLevel, type ConvertResult, type ToolOptions } from "./tools/perFile";
 import { needsToolPassword, ToolSettings } from "./tools/ToolSettings";
+import { extension, fileName, IMAGE_EXTENSIONS, isImage, isPdf, TO_PDF_EXTENSIONS, toolMatchesPath } from "./tools/formats";
+import { HomePage, type HomeDrop, type HomeGroup } from "./home/HomePage";
+import { ToolFolder } from "./home/ToolFolder";
 import { PageManager, type ComposeRequest } from "./reader/PageManager";
 import { DefaultAppSetting } from "./reader/DefaultAppSetting";
 import { openLocalPdf, PasswordCancelled, RenderQueue } from "./reader/pdfjs";
@@ -31,6 +34,8 @@ import "./theme/tokens.css";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/home.css";
+import "./styles/paper.css";
+import "./styles/box.css";
 import "./styles/workspace.css";
 import "./styles/pages.css";
 import "./styles/document.css";
@@ -101,10 +106,6 @@ const HISTORY_FILTERS: { id: HistoryFilterId; label: string; test: (entry: Histo
 function formatDuration(ms: number) {
   return ms < 60_000 ? `${(ms / 1000).toFixed(1)} 秒` : `${Math.floor(ms / 60_000)} 分 ${Math.round((ms % 60_000) / 1000)} 秒`;
 }
-function greeting() {
-  const hour = new Date().getHours();
-  return hour < 6 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
-}
 function historyTime(time: string) {
   const date = new Date(time);
   return date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : `${date.getMonth() + 1}月${date.getDate()}日`;
@@ -113,9 +114,6 @@ function readRecent(): RecentFile[] {
   try { const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(list) ? list.filter((item) => item && typeof item.path === "string").slice(0, MAX_RECENT) : []; } catch { return []; }
 }
 const IS_TAURI = "__TAURI_INTERNALS__" in window;
-const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"]);
-const OFFICE_EXTENSIONS = new Set(["doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "html", "htm"]);
-const TO_PDF_EXTENSIONS = new Set(["pdf", "txt", "md", "markdown", ...IMAGE_EXTENSIONS, ...OFFICE_EXTENSIONS]);
 const STATUS_LABEL: Record<JobStatus, string> = {
   waiting: "等待中",
   running: "处理中",
@@ -179,40 +177,11 @@ function loadSettings(): AppSettings {
   }
 }
 
-function fileName(path: string) {
-  return path.split(/[\\/]/).pop() ?? path;
-}
-
-function isImage(path: string) {
-  return IMAGE_EXTENSIONS.has(path.split(".").pop()?.toLowerCase() ?? "");
-}
-
-function isPdf(path: string) {
-  return path.toLowerCase().endsWith(".pdf");
-}
-
-function extension(path: string) {
-  return path.split(".").pop()?.toLowerCase() ?? "";
-}
-
 function jobKind(path: string) {
   if (isImage(path)) return "图片 → PDF";
   if (isPdf(path)) return "PDF 工具 / 合并";
   if (TO_PDF_EXTENSIONS.has(extension(path))) return `${extension(path).toUpperCase()} → PDF`;
   return "暂不支持的格式";
-}
-
-function toolMatchesPath(toolId: ToolId, path: string) {
-  const suffix = extension(path);
-  if (["mixed-pdf", "batch-pdf"].includes(toolId)) return TO_PDF_EXTENSIONS.has(suffix);
-  if (toolId === "word-pdf") return ["doc", "docx"].includes(suffix);
-  if (toolId === "ppt-pdf") return ["ppt", "pptx"].includes(suffix);
-  if (toolId === "sheet-pdf") return ["xls", "xlsx", "csv"].includes(suffix);
-  if (toolId === "text-pdf") return ["txt", "md", "markdown"].includes(suffix);
-  if (toolId === "html-pdf") return ["html", "htm"].includes(suffix);
-  if (["images-pdf", "scan-pdf"].includes(toolId)) return isImage(path);
-  if (toolId.startsWith("ocr-")) return isPdf(path) || isImage(path);
-  return isPdf(path);
 }
 
 const INITIAL_JOBS = loadJobs();
@@ -281,6 +250,7 @@ export default function App() {
   const [showEngineWizard, setShowEngineWizard] = useState(false);
   const [showQuickPicker, setShowQuickPicker] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "1");
+  const [foldedGroup, setFoldedGroup] = useState<ViewId | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [readerPath, setReaderPath] = useState<string | null>(null);
   const [docTabs, setDocTabs] = useState<string[]>([]);
@@ -296,6 +266,8 @@ export default function App() {
   const [historyFilter, setHistoryFilter] = useState<HistoryFilterId>("all");
   const [historyId, setHistoryId] = useState<number | null>(null);
   const viewRef = useRef<ViewId>("home");
+  const homeDropRef = useRef<HomeDrop | null>(null);
+  const registerHomeDrop = useCallback((drop: HomeDrop | null) => { homeDropRef.current = drop; }, []);
   const dropHandlerRef = useRef<((paths: string[]) => void) | null>(null);
   const registerDrop = useCallback((handler: ((paths: string[]) => void) | null) => { dropHandlerRef.current = handler; }, []);
   const [selectedId, setSelectedId] = useState<number | null>(INITIAL_JOBS[0]?.id ?? null);
@@ -622,11 +594,28 @@ export default function App() {
     return () => window.removeEventListener(OPEN_EVENT, open);
   }, []);
 
+  // 仅开发版：在普通浏览器里拖文件，只取文件名，用来看首页的拖放效果
+  useEffect(() => {
+    if (IS_TAURI || !import.meta.env.DEV) return;
+    const names = (event: DragEvent) => Array.from(event.dataTransfer?.files ?? [], (file) => `C:\\demo\\${file.name}`);
+    const over = (event: DragEvent) => { event.preventDefault(); homeDropRef.current?.over(names(event), event.clientX, event.clientY); };
+    const drop = (event: DragEvent) => { event.preventDefault(); homeDropRef.current?.drop(names(event), event.clientX, event.clientY); };
+    const leave = (event: DragEvent) => { if (!event.relatedTarget) homeDropRef.current?.leave(); };
+    window.addEventListener("dragover", over);
+    window.addEventListener("drop", drop);
+    window.addEventListener("dragleave", leave);
+    return () => { window.removeEventListener("dragover", over); window.removeEventListener("drop", drop); window.removeEventListener("dragleave", leave); };
+  }, []);
+
   useEffect(() => {
     if (!IS_TAURI) return;
     let dispose: (() => void) | undefined;
     getCurrentWebview().onDragDropEvent(async (event) => {
-      if (event.payload.type !== "drop") return;
+      // 首页：拖动途中就要知道指着哪里，能用的工具先亮起来
+      const home = viewRef.current === "home" ? homeDropRef.current : null;
+      if (event.payload.type === "leave") { home?.leave(); return; }
+      const spot = { x: event.payload.position.x / window.devicePixelRatio, y: event.payload.position.y / window.devicePixelRatio };
+      if (event.payload.type !== "drop") { home?.over(event.payload.type === "enter" ? event.payload.paths : [], spot.x, spot.y); return; }
       const files = await invoke<LocalFile[]>("expand_dropped_paths", { paths: event.payload.paths });
       const paths = files.map((file) => file.path);
       // 阅读器：拖入的第一个 PDF 直接打开；页面管理：拖入的 PDF 加入网格
@@ -635,11 +624,7 @@ export default function App() {
         if (pdf) openDoc(pdf);
         return;
       }
-      // 首页：只有 PDF 时直接打开阅读，其他文件加入“文件转 PDF”
-      if (viewRef.current === "home" && paths.length > 0) {
-        if (paths.every((path) => isPdf(path))) { paths.forEach((path) => openDoc(path)); setView("reader"); return; }
-        selectTool("mixed-pdf");
-      }
+      if (home) { home.drop(paths, spot.x, spot.y); return; }
       if (dropHandlerRef.current) { dropHandlerRef.current(paths); return; }
       addPaths(paths);
     }).then((unlisten) => { dispose = unlisten; });
@@ -948,20 +933,21 @@ export default function App() {
     try { localStorage.removeItem(RECENT_KEY); } catch { /* 忽略 */ }
   }
 
-  /** 首页“打开文件”：PDF 在阅读器中打开，其他文件加入“文件转 PDF”。 */
-  async function openAnyFile() {
+  /** 首页“选择文件”：只取路径，由首页决定下一步。 */
+  async function pickAnyFiles() {
     const selected = await open({ multiple: true, directory: false });
-    const paths = !selected ? [] : Array.isArray(selected) ? selected : [selected];
-    if (paths.length === 0) return;
-    const pdfs = paths.filter((path) => isPdf(path));
-    const others = paths.filter((path) => !isPdf(path));
-    if (others.length > 0) {
-      selectTool("mixed-pdf");
-      addPaths(others);
+    return !selected ? [] : Array.isArray(selected) ? selected : [selected];
+  }
+
+  /** 首页选好了工具：PDF 阅读直接打开，其他工具带着文件进入工具页。 */
+  function useToolOnFiles(id: ToolId, paths: string[]) {
+    if (id === "read-pdf") {
+      paths.forEach((path) => openDoc(path));
+      setView("reader");
       return;
     }
-    pdfs.forEach((path) => openDoc(path));
-    setView("reader");
+    selectTool(id);
+    addPaths(paths);
   }
 
   function addFolderFromHome() {
@@ -1119,14 +1105,15 @@ export default function App() {
         </header>
         <nav className="main-nav" aria-label="主要功能">
           <button title="首页" className={view === "home" ? "active" : ""} onClick={() => setView("home")}><Icon name="home" /><b>首页</b></button>
-          <button title="打开的文档" className={view === "reader" ? "active" : ""} onClick={() => openReader()}><Icon name="description" /><b>打开的文档</b><i>{docTabs.length || ""}</i></button>
+          <button title="阅读和打印" className={view === "reader" ? "active" : ""} onClick={() => openReader()}><Icon name="description" /><b>阅读和打印</b><i>{docTabs.length || ""}</i></button>
           <p>工具</p>
           {(Object.keys(GROUP_COPY) as Array<keyof typeof GROUP_COPY>).map((group) => {
-            const open = view === group || (view === "workspace" && activeTool.group === group);
+            const inside = view === group || (view === "workspace" && activeTool.group === group);
+            const open = inside && !(view === group && foldedGroup === group);
             return (
-              <div key={group} className="nav-group">
-                <button title={GROUP_COPY[group].title} className={view === group ? "active" : ""} onClick={() => setView(group)}><Icon name={GROUP_ICONS[group]} /><b>{GROUP_COPY[group].title}</b></button>
-                {open && !railMode ? <div className="nav-sub">{TOOLS.filter((tool) => tool.group === group).map((tool) => <button key={tool.id} title={tool.title} className={view === "workspace" && activeToolId === tool.id ? "active" : ""} onClick={() => selectTool(tool.id)}><Icon name={TOOL_ICONS[tool.id]} size={16} /><b>{tool.title}</b></button>)}</div> : null}
+              <div key={group} className={open ? "nav-group open" : "nav-group"}>
+                <button title={GROUP_COPY[group].title} className={view === group ? "active" : ""} aria-expanded={open} onClick={() => { setFoldedGroup(view === group && open ? group : null); setView(group); }}><Icon name={GROUP_ICONS[group]} /><b>{GROUP_COPY[group].title}</b></button>
+                <div className="nav-sub"><div>{TOOLS.filter((tool) => tool.group === group).map((tool) => <button key={tool.id} title={tool.title} className={view === "workspace" && activeToolId === tool.id ? "active" : ""} onClick={() => selectTool(tool.id)}><Icon name={TOOL_ICONS[tool.id]} size={16} /><b>{tool.title}</b></button>)}</div></div>
               </div>
             );
           })}
@@ -1141,12 +1128,14 @@ export default function App() {
       <main className="main-content">
 
 
-        <div className={view === "reader" ? "page-content reader-content" : "page-content"}>
+        <div className={view === "reader" ? "page-content reader-content" : view === "home" || view in GROUP_COPY ? "page-content box-content" : "page-content"}>
           {view === "reader" ? (
             <DocShell active={readerPath} mode={docMode} onMode={changeDocMode} toolsRef={setDocToolsHost}
               status={readerPath && docMode !== "pages" && docStatus?.ready ? <><span>第 {docStatus.page} / {docStatus.pages} 页</span><span>{Math.round(docStatus.scale * 100)}%</span>{docMode === "edit" ? <span>改内容写入页面、标注写成标准注释 · 另存为新文件，原文件不变{docStatus.dirty ? " · 有未保存的修改" : ""}</span> : null}</> : <span>{readerPath ? fileName(readerPath) : "未打开文档"}</span>}>
               {docMode === "pages" && readerPath ? (
                 <div className="doc-pages"><PageManager key={`doc-pages-${readerPath}`} pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerDrop} initialPaths={[readerPath]} /></div>
+              ) : !readerPath ? (
+                <div className="reader-start"><div className="reader-empty"><b>还没有打开 PDF</b><p>选择文件，或把 PDF 拖到窗口里。</p><button className="button primary" onClick={() => void chooseReaderFile()}>打开 PDF</button></div><RecentFiles files={recentFiles} onOpen={(path) => openReader(path)} onClear={clearRecent} /></div>
               ) : (
                 <PdfReader path={readerPath} mode={docMode === "pages" ? "read" : docMode} onOpenFile={chooseReaderFile} onStatus={setDocStatus} toolbarHost={docToolsHost}
                   onSaved={(destination, notices) => {
@@ -1160,34 +1149,11 @@ export default function App() {
             </DocShell>
           ) : null}
 
-          {view === "home" ? (
-            <div className="home-page">
-              <header className="list-head"><div><h1>{greeting()}</h1><p>所有处理都在这台电脑上完成</p></div><span className="workspace-head-grow" /><button className="button ghost small" onClick={() => setShowQuickPicker(true)}><Icon name="search" size={16} />查找工具</button></header>
-              <div className="home-top">
-                <section className="home-drop">
-                  <Icon name="upload_file" size={28} />
-                  <h2>把文件拖到这里</h2>
-                  <p>PDF 打开阅读；Word / Excel / PPT / 图片可直接转 PDF</p>
-                  <div className="hero-actions"><button className="button primary" onClick={() => void openAnyFile()}><Icon name="folder_open" size={16} />打开文件</button><button className="button ghost" onClick={addFolderFromHome}><Icon name="create_new_folder" size={16} />添加文件夹</button></div>
-                </section>
-                <EngineCard engineStatus={engineStatus} engineError={engineError} detecting={engineDetecting} presentationReady={presentationReady} onRedetect={() => detectEngines(true)} onOpenSettings={() => setView("settings")} onAbout={() => setView("about")} />
-              </div>
-              <RecentFiles files={recentFiles} onOpen={(path) => openReader(path)} onClear={clearRecent} />
-              <HomeToolBoard engineStatus={engineStatus} presentationReady={presentationReady} onSelect={selectTool} />
-            </div>
-          ) : null}
+          {view === "home" ? <HomePage registerDrop={registerHomeDrop} slidesReady={presentationReady} onPickFiles={pickAnyFiles} onPickFolder={addFolderFromHome}
+            onOpenGroup={setView} onOpenTool={selectTool} onUse={useToolOnFiles}
+            engine={{ status: engineStatus, error: engineError, preferences: enginePreferences, detecting: engineDetecting, onRedetect: () => void detectEngines(true), onOpenSettings: () => setView("settings") }} /> : null}
 
-          {(["convert", "export", "ocr", "pdf"] as ViewId[]).includes(view) ? (
-            <div className="tools-page">
-              <section className={`page-intro intro-${view}`}>
-                <p className="eyebrow">工具分类</p>
-                <h1>{GROUP_COPY[view as keyof typeof GROUP_COPY].title}</h1>
-                <p>{GROUP_COPY[view as keyof typeof GROUP_COPY].subtitle}</p>
-              </section>
-              <div className="section-heading"><div><h2>选择一个工具</h2><p>进入后添加文件、确认设置，再选择保存位置并开始。</p></div><span>{TOOLS.filter((tool) => tool.group === view).length} 个可用工具</span></div>
-              <ToolGrid tools={TOOLS.filter((tool) => tool.group === view)} onSelect={selectTool} />
-            </div>
-          ) : null}
+          {view in GROUP_COPY ? <ToolFolder group={view as HomeGroup} onGroup={setView} onSelect={selectTool} /> : null}
 
           {view === "workspace" ? (
             <div className="workspace-page">

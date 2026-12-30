@@ -73,3 +73,8 @@
   .docbox-app .reader-panel { width: 200px; }
   .docbox-app .pdf-reader.in-shell .reader-zoom-label { display: none; }
 }
+
+/* 还没打开文档：提示和最近文件 */
+.docbox-app .reader-start { height: 100%; overflow: auto; padding: 0 24px 24px; }
+.docbox-app .reader-start .reader-empty { position: static; height: auto; min-height: 45%; background: none; }
+.docbox-app .reader-start .home-section { max-width: 960px; margin: 0 auto; }

@@ -59,6 +59,14 @@
   --db-rs: 6px;          /* controls */
   --db-pill: 999px;      /* tags, mode buttons */
 
+  /* folders: grey body, tinted tab (hues in styles/paper.css) */
+  --db-folder: #3d3b37;
+  --db-folder-edge: #5b5852;
+  --db-tab-ink: #262624;
+
+  /* motion */
+  --db-ease: cubic-bezier(.2, 0, 0, 1);
+
   color-scheme: dark;
   font-family: var(--db-font);
   font-variant-numeric: tabular-nums;

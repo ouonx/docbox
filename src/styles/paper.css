@@ -1,0 +1,67 @@
+/* 会演示的纸、工具图标、四类淡色 */
+.docbox-app .tint-convert { --hue: 238; }
+.docbox-app .tint-export { --hue: 305; }
+.docbox-app .tint-ocr { --hue: 180; }
+.docbox-app .tint-pdf { --hue: 82; }
+.docbox-app [class*="tint-"] { --tint: oklch(.82 .06 var(--hue)); --tab: oklch(.8 .06 var(--hue)); --tint-dim: color-mix(in srgb, var(--tint) 38%, var(--folder)); --folder: var(--db-folder); }
+
+/* 图标：dim 后层，solid 前层，ink 写在前层上的线，line 描边 */
+.docbox-app .tool-art { flex: none; overflow: visible; }
+.docbox-app .tool-art :is(path, rect, circle) { fill: none; }
+.docbox-app .tool-art .solid { fill: var(--tint); }
+.docbox-app .tool-art .dim { fill: var(--tint-dim); stroke: var(--folder); stroke-width: 1.5; }
+.docbox-app .tool-art .front .solid { stroke: var(--folder); stroke-width: 1.5; }
+.docbox-app .tool-art .ink { stroke: var(--db-tab-ink); stroke-width: 2; stroke-linecap: round; }
+.docbox-app .tool-art .line { stroke: var(--tint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.docbox-app .tool-art .bold { stroke-width: 2.5; }
+.docbox-app .tool-art text { font: 600 11.5px "IBM Plex Sans", sans-serif; text-anchor: middle; }
+.docbox-app .tool-art .on-solid { fill: var(--db-tab-ink); }
+.docbox-app .tool-art .on-dim { fill: var(--tint); }
+.docbox-app .tool-art :is(.back, .front) { transition: translate .22s var(--db-ease); }
+.docbox-app .tool-art .beam { transition: translate .4s ease-in-out; }
+.docbox-app .folder-tool:hover .art-in .back { translate: 3px 3px; }
+.docbox-app .folder-tool:hover .art-in .front { translate: -2px -2px; }
+.docbox-app .folder-tool:hover .art-out .front { translate: 3px 3px; }
+.docbox-app .folder-tool:hover .art-apart .back { translate: -2px 0; }
+.docbox-app .folder-tool:hover .art-apart .front { translate: 2px 0; }
+.docbox-app .folder-tool:hover .art-updown .back { translate: 0 -3px; }
+.docbox-app .folder-tool:hover .art-updown .front { translate: 0 3px; }
+.docbox-app .folder-tool:hover .art-press .back { translate: 0 -2px; }
+.docbox-app .folder-tool:hover .art-press .front { translate: 0 2px; }
+.docbox-app .folder-tool:hover .beam { translate: 0 9px; }
+
+/* 纸：上下两半叠着同一页，拆分时才分开 */
+.docbox-app .demo-paper { position: relative; width: 300px; rotate: -1.2deg; filter: drop-shadow(0 10px 22px rgb(0 0 0 / .46)); transition: scale .25s var(--db-ease), rotate .25s var(--db-ease); }
+.docbox-app .demo-paper.wide { width: 400px; }
+.docbox-app .demo-paper > * { position: absolute; transition: translate .28s var(--db-ease), opacity .18s, scale .25s var(--db-ease), rotate .28s var(--db-ease); }
+.docbox-app .paper-under { inset: 0; background: #d9d5c8; }
+.docbox-app .paper-half { inset: 0; overflow: hidden; background: var(--db-paper); }
+.docbox-app .paper-half.top { clip-path: inset(0 0 60% 0); }
+.docbox-app .paper-half.bottom { clip-path: inset(39.9% 0 0 0); }
+.docbox-app .paper-half img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.docbox-app .paper-plain { height: 100%; display: flex; flex-direction: column; gap: 3%; padding: 20% 12% 0; color: #2b2a27; }
+.docbox-app .paper-plain b { flex: none; margin-bottom: 5%; font-size: 18px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.docbox-app .paper-plain i { flex: none; height: 5px; border-radius: 99px; background: #cbc8be; }
+.docbox-app .paper-kind { left: 12px; top: 12px; padding: 2px 8px; border-radius: 4px; background: #2b2a27; color: var(--db-paper); font-size: 12px; font-weight: 600; }
+.docbox-app .paper-mark { left: 0; right: 0; top: 30%; color: #a33; font-size: 36px; text-align: center; opacity: 0; scale: 1.25; rotate: -24deg; }
+.docbox-app .paper-beam { left: -10px; right: -10px; top: 0; height: 3px; border-radius: 3px; background: var(--db-acc); opacity: 0; }
+.docbox-app .paper-lock { left: 50%; top: 32%; width: 68px; height: 68px; display: grid; place-items: center; margin-left: -34px; border-radius: 50%; background: #2b2a27; color: var(--db-paper); opacity: 0; scale: .8; }
+.docbox-app .paper-badge { right: -34px; top: 70px; min-width: 84px; height: 84px; display: grid; place-items: center; padding: 0 10px; border-radius: 14px; background: var(--db-acc); color: var(--db-on-acc); font-size: 32px; font-weight: 600; opacity: 0; translate: -40px 0; scale: .9; }
+.docbox-app .paper-creases { inset: 0; width: 100%; height: 100%; opacity: 0; }
+
+.docbox-app [data-act="split"] .top { translate: 0 -16px; rotate: -1.5deg; }
+.docbox-app [data-act="split"] .bottom { translate: 0 16px; rotate: 1.5deg; }
+.docbox-app [data-act="split"] .paper-under { opacity: 0; }
+.docbox-app [data-act="merge"] .paper-under { translate: -42px 8px; rotate: -7deg; }
+.docbox-app .demo-paper[data-act="compress"] { scale: .78; }
+.docbox-app .demo-paper[data-act="read"] { scale: 1.06; rotate: 0deg; }
+.docbox-app .demo-paper[data-act="organize"] { rotate: 9deg; }
+.docbox-app [data-act="stamp"] .paper-mark { opacity: .6; scale: 1; }
+.docbox-app [data-act="encrypt"] .paper-lock { opacity: 1; scale: 1; }
+.docbox-app [data-act="decrypt"] .paper-lock { opacity: .45; translate: 70px -40px; rotate: 20deg; scale: .8; }
+.docbox-app :is([data-act="to"], [data-act="ocr"]) .paper-badge { opacity: 1; translate: 0 0; scale: 1; }
+.docbox-app [data-act="ocr"] .paper-beam { opacity: 1; translate: 0 220px; transition: translate .7s ease-in-out, opacity .1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .docbox-app .tool-art *, .docbox-app .demo-paper, .docbox-app .demo-paper > * { transition-duration: .01s !important; }
+}

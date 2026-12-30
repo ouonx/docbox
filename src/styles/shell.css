@@ -11,7 +11,11 @@
 .docbox-app .main-nav { display: flex; flex-direction: column; gap: 1px; }
 .docbox-app .main-nav > p { margin: 12px 0 4px; padding: 0 10px; color: var(--db-faint); font-size: var(--db-fs-caption); font-weight: 500; }
 .docbox-app .nav-group { display: flex; flex-direction: column; gap: 1px; }
-.docbox-app .nav-sub { display: flex; flex-direction: column; gap: 1px; margin: 1px 0 4px; }
+.docbox-app .nav-sub { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .16s var(--db-ease), visibility 0s .16s; }
+.docbox-app .nav-sub > div { min-height: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; opacity: 0; transition: opacity .16s ease-out; }
+.docbox-app .nav-group.open .nav-sub { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .2s var(--db-ease), visibility 0s; }
+.docbox-app .nav-group.open .nav-sub > div { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .docbox-app .nav-sub, .docbox-app .nav-group.open .nav-sub { transition: none; } }
 .docbox-app .main-nav .nav-sub button { height: 30px; padding-left: 28px; font-size: var(--db-fs-small); }
 .docbox-app .nav-bottom { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--db-line); }
 .docbox-app .main-nav button { position: relative; height: var(--db-nav-row); display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); text-align: left; }
