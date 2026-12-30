@@ -5,7 +5,7 @@
   "description": "DocBox 纸间文档盒：开源的 Windows 文档转换、OCR 与 PDF 工具",
   "homepage": "https://docbox.fornowtoday.com",
   "repository": { "type": "git", "url": "git+https://github.com/ouonx/docbox.git" },
-  "author": "FNT",
+  "author": "青山又",
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {

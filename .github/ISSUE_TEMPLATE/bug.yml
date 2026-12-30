@@ -4,12 +4,12 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: 请不要上传含个人信息或单位资料的文件。安全漏洞请发邮件到 ouo@fornowtoday.com，不要公开提交。
+      value: 请不要上传含个人信息或单位资料的文件。安全漏洞请发邮件到 ou@makotou.com，不要公开提交。
   - type: input
     id: version
     attributes:
       label: DocBox 版本
-      placeholder: "0.7.7"
+      placeholder: "0.8.0"
     validations:
       required: true
   - type: input

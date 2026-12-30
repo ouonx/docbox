@@ -83,4 +83,4 @@ npx tsc --noEmit
 
 ## 联系
 
-使用问题和建议请提 [issue](https://github.com/ouonx/docbox/issues)，也可以发邮件到 [ouo@fornowtoday.com](mailto:ouo@fornowtoday.com)。
+使用问题和建议请提 [issue](https://github.com/ouonx/docbox/issues)，也可以发邮件到 [ou@makotou.com](mailto:ou@makotou.com)。

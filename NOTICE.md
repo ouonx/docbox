@@ -1,6 +1,6 @@
 # 版权与第三方组件声明
 
-DocBox（纸间文档盒）版权归 © 2026 FNT 及各贡献者所有，按 GNU GPL 第 3 版（GPL-3.0-only）发布，全文见 [LICENSE](LICENSE)。名称和标志的使用规则见 [TRADEMARKS.md](TRADEMARKS.md)。
+DocBox（纸间文档盒）版权归 © 2026 青山又及各贡献者所有，按 GNU GPL 第 3 版（GPL-3.0-only）发布，全文见 [LICENSE](LICENSE)。名称和标志的使用规则见 [TRADEMARKS.md](TRADEMARKS.md)。
 
 下列第三方组件的版权归各自权利人所有，分别适用自己的许可证。本文件只做概述，以组件自带的许可文本为准。
 

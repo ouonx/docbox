@@ -33,15 +33,16 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "FNT · www.fornowtoday.com",
-    "copyright": "Copyright © 2026 FNT · www.fornowtoday.com. Licensed under GPL-3.0.",
+    "publisher": "青山又",
+    "copyright": "Copyright © 2026 青山又. Licensed under GPL-3.0.",
     "licenseFile": "../LICENSE",
     "resources": { "sidecar/fnt-converter/": "fnt-converter/" },
     "windows": {
       "nsis": {
         "languages": ["SimpChinese"],
         "displayLanguageSelector": false,
-        "compression": "lzma"
+        "compression": "lzma",
+        "installerHooks": "./windows/hooks.nsh"
       }
     },
     "icon": [
