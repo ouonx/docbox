@@ -2,27 +2,24 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "../icons/Icon";
 import { EditDiagram, PrivacyDiagram, StartDiagram } from "./diagrams";
 import "./guide.css";
-
-const CARDS: { eyebrow: string; title: string; text: string; points: string[]; visual: ReactNode }[] = [
+import { Layer } from "../components/Layer";
+const CARDS: { title: string; text: string; points: string[]; visual: ReactNode }[] = [
   {
-    eyebrow: "文档",
-    title: "打开 PDF，就能阅读、整理、编辑、标注",
-    text: "打开任意 PDF 进入文档界面，顶部四个模式随时切换。",
-    points: ["阅读：连续滚动、搜索、书签目录", "页面：拖动排序、旋转、删除、合并", "编辑：改文字、加图片，另存为新文件", "标注：高亮、批注、签名"],
-    visual: <EditDiagram />,
-  },
-  {
-    eyebrow: "批量处理",
-    title: "用首页工具批量转换处理",
-    text: "选工具、加文件、选保存位置，一次处理列表里所有文件。",
-    points: ["Word、Excel、PPT、图片转 PDF", "PDF 转 Word、Excel、PPT、图片、文本", "OCR 文字识别，扫描件变可搜索", "合并、拆分、压缩、水印、加密"],
+    title: "把文件拖进盒子，再选要做什么",
+    text: "能用的工具会亮起来，点一个就开始。",
+    points: ["Word、Excel、PPT、图片转成 PDF", "PDF 转成 Word、Excel、PPT、图片", "扫描件识别成能复制的文字", "合并、拆分、压缩、水印、加密"],
     visual: <StartDiagram />,
   },
   {
-    eyebrow: "隐私",
-    title: "全部在本机完成，不上传",
-    text: "不需要账号，文件不会离开这台电脑。",
-    points: ["转换、编辑、OCR 都在本地运行", "编辑后另存为新文件，原文件不变", "历史记录保存在本机，可随时清空"],
+    title: "打开 PDF，可以看，也可以改",
+    text: "上面四个按钮随时切换。",
+    points: ["阅读：翻页、搜索、打印", "页面：拖动换顺序，旋转，删除", "编辑：改字、加图片、批注、签名", "转换：直接转成别的格式"],
+    visual: <EditDiagram />,
+  },
+  {
+    title: "文件不离开这台电脑",
+    text: "不用账号，也不上传。",
+    points: ["转换、编辑、识别都在本机完成", "改完另存为新文件，原文件不变", "转换历史只在本机，可以随时清空"],
     visual: <PrivacyDiagram />,
   },
 ];
@@ -36,13 +33,12 @@ export function WelcomeCards({ mark, onClose, onNeverShow, onGuide }: { mark: Re
     else if (event.key === "ArrowRight") go(index + 1);
   }
   return (
-    <div className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="welcome-title" onKeyDown={onKeyDown}>
+    <Layer className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="welcome-title" onKeyDown={onKeyDown}>
       <section className="gd-welcome">
         <header className="gd-w-head">
           {mark}
-          <button className="icon-button" onClick={onClose} aria-label="关闭新手引导">×</button>
+          <button className="icon-button" onClick={onClose} aria-label="关闭新手引导"><Icon name="close" /></button>
         </header>
-        <p className="eyebrow">欢迎使用 · {index + 1} / {CARDS.length}</p>
         <div className="gd-w-track" aria-live="polite">
           {CARDS.map((card, i) => (
             <article key={card.title} className={i === index ? "gd-w-card on" : "gd-w-card"} aria-hidden={i === index ? undefined : true}>
@@ -69,6 +65,6 @@ export function WelcomeCards({ mark, onClose, onNeverShow, onGuide }: { mark: Re
           <button className="button primary" onClick={onClose} autoFocus>开始使用</button>
         </div>
       </section>
-    </div>
+    </Layer>
   );
 }

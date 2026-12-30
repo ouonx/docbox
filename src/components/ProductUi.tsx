@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { ToolId } from "../product";
 import { GROUP_COPY, TOOLS } from "../product";
 import { BRAND } from "../brand";
-import { GROUP_ICONS, Icon, TOOL_ICONS } from "../icons/Icon";
+import { GROUP_ICONS, Icon } from "../icons/Icon";
 import { engineAdvice, groupState, planFor, type EnginePreferences, type EngineStatus } from "../engines";
+import { FIND_TEXT } from "../text/dialogs";
+import { Layer } from "./Layer";
 import { EngineAdviceList } from "./EngineAdvice";
 import { WelcomeCards } from "../guide/WelcomeCards";
 import { GuidePage } from "../guide/GuidePage";
@@ -21,26 +23,40 @@ export function FntMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** 查找工具：输入名字过滤，方向键选，回车进入。 */
 export function QuickStartPicker({ presentationReady, onClose, onSelect }: { presentationReady: boolean; onClose: () => void; onSelect: (id: ToolId) => void }) {
-  const groups = Object.keys(GROUP_COPY) as Array<keyof typeof GROUP_COPY>;
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); onClose(); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const [query, setQuery] = useState("");
+  const [at, setAt] = useState(-1);
+  const word = query.trim().toLowerCase();
+  const groups = (Object.keys(GROUP_COPY) as Array<keyof typeof GROUP_COPY>)
+    .map((group) => ({ group, tools: TOOLS.filter((tool) => tool.group === group && (!word || `${tool.title}${GROUP_COPY[group].title}`.toLowerCase().includes(word))) }))
+    .filter((item) => item.tools.length);
+  const locked = (id: ToolId) => PRESENTATION_TOOLS.has(id) && !presentationReady;
+  const open = groups.flatMap((item) => item.tools).filter((tool) => !locked(tool.id));
+  const aim = open[at]?.id;
+  function onKeyDown(event: ReactKeyboardEvent) {
+    if (event.key === "Escape") { event.preventDefault(); onClose(); return; }
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Enter" && aim && event.target instanceof HTMLInputElement) { event.preventDefault(); onSelect(aim); return; }
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (step && open.length) { event.preventDefault(); setAt((current) => current < 0 ? (step > 0 ? 0 : open.length - 1) : (current + step + open.length) % open.length); }
+  }
   return (
-    <div className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="quick-picker-title" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
-      <section className="quick-picker-card">
-        <header><div><p className="eyebrow">快速开始</p><h1 id="quick-picker-title">你想处理什么？</h1><p>选择功能后，再添加文件。</p></div><button className="icon-button" onClick={onClose} aria-label="关闭功能选择">×</button></header>
-        {!presentationReady ? <aside className="quick-engine-note"><span>!</span><div><b>PowerPoint 转 PDF 暂不可用</b><small>需要 Microsoft Office 或 WPS。Word、Excel 会使用内置简易版式。</small></div></aside> : null}
-        <div className="quick-picker-groups">
-          {groups.map((group) => <section key={group}><h2><span className="mini-tool-icon"><Icon name={GROUP_ICONS[group]} size={16} /></span>{GROUP_COPY[group].title}</h2><div>{TOOLS.filter((tool) => tool.group === group).map((tool) => {
-            const locked = PRESENTATION_TOOLS.has(tool.id) && !presentationReady;
-            return <button key={tool.id} className={locked ? "quick-tool locked" : "quick-tool"} disabled={locked} onClick={() => onSelect(tool.id)}><span><Icon name={TOOL_ICONS[tool.id]} size={16} /></span><b>{tool.title}</b><small>{locked ? "需要 Office 或 WPS" : "选择"}</small>{locked ? <i><Icon name="lock" size={14} /></i> : null}</button>;
-          })}</div></section>)}
+    <Layer className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="quick-picker-title" onKeyDown={onKeyDown} onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
+      <section className="find-card">
+        <header><h1 id="quick-picker-title">{FIND_TEXT.title}</h1><button className="icon-button" onClick={onClose} aria-label={FIND_TEXT.close}><Icon name="close" /></button></header>
+        <label className="find-box"><Icon name="search" size={16} /><input value={query} autoFocus placeholder={FIND_TEXT.hint} aria-label={FIND_TEXT.label} onChange={(event) => { setQuery(event.currentTarget.value); setAt(event.currentTarget.value.trim() ? 0 : -1); }} /></label>
+        <div className="find-groups">
+          {groups.map(({ group, tools }) => (
+            <section key={group} className={`tint-${group}`}>
+              <h2><Icon name={GROUP_ICONS[group]} size={16} />{GROUP_COPY[group].title}</h2>
+              <div>{tools.map((tool) => <button key={tool.id} className={aim === tool.id ? "aim" : ""} disabled={locked(tool.id)} title={locked(tool.id) ? FIND_TEXT.locked : undefined} onClick={() => onSelect(tool.id)}>{tool.title}{locked(tool.id) ? <Icon name="lock" size={13} /> : null}</button>)}</div>
+            </section>
+          ))}
+          {groups.length ? null : <p>{FIND_TEXT.none}</p>}
         </div>
       </section>
-    </div>
+    </Layer>
   );
 }
 
@@ -105,7 +121,7 @@ function GuideEngineSection({ onDetect, onOpenSettings, engineStatus, engineErro
               return <div key={ext}><span><b>{title}</b><small>{formats}</small></span><em className={`tone-${tone}`}>{text}</em></div>;
             })}
           </div>
-          {ready ? <p className="guide-engine-ok">✓ 一切就绪：三类 Office 文件都能完整转换。</p> : null}
+          {ready ? <p className="guide-engine-ok">一切就绪：三类 Office 文件都能完整转换。</p> : null}
         </div>
       </section>
 

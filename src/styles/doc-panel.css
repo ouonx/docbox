@@ -1,5 +1,4 @@
 /* 文档界面右栏：转换模式直接设置并开始、阅读模式搜索结果列表。只用 --db-* 变量。 */
-.docbox-app .db-icon.rot-90 { transform: rotate(90deg); }
 .docbox-app .convert-detail { display: flex; flex-direction: column; }
 .docbox-app .convert-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px -4px; padding: 3px 6px 3px 2px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); font-size: var(--db-fs-small); cursor: pointer; }
 .docbox-app .convert-back:hover:not(:disabled) { background: var(--db-nav-on); color: var(--db-ink); }
@@ -21,7 +20,7 @@
 .docbox-app .convert-run-close { flex: none; display: inline-flex; padding: 3px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); cursor: pointer; }
 .docbox-app .convert-run-close:hover { background: var(--db-nav-on); color: var(--db-ink); }
 .docbox-app .convert-run > b { display: flex; align-items: center; gap: 6px; color: var(--db-ink); font-weight: 500; }
-.docbox-app .convert-run.done > b .db-icon { color: var(--db-ok, var(--db-acc)); }
+.docbox-app .convert-run.done > b .tick { color: var(--db-ok); }
 .docbox-app .convert-run.failed > b .db-icon { color: var(--db-warn); }
 .docbox-app .convert-run > small { display: block; margin-top: 4px; overflow-wrap: anywhere; color: var(--db-faint); font-size: var(--db-fs-caption); line-height: 1.5; }
 .docbox-app .convert-run .convert-error { color: var(--db-warn); }

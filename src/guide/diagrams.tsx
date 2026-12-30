@@ -35,26 +35,28 @@ function Modes({ active }: { active: number }) {
 function Arrow({ d }: { d: string }) { return <path className="gd-arrow" d={d} />; }
 
 export function StartDiagram() {
+  const folders = ["convert", "export", "ocr", "pdf"];
   return (
-    <Svg label="首页示意：选择工具、添加文件、选择保存位置并开始">
+    <Svg label="首页示意：把文件拖进盒子，再从下面的文件夹里选一个工具">
       <Window>
         <rect className="gd-side" x={7} y={35} width={62} height={178} />
-        {[0, 1, 2, 3].map((i) => <rect key={i} className={i === 0 ? "gd-nav on" : "gd-nav"} x={14} y={44 + i * 18} width={48} height={11} rx={4} />)}
-        {[0, 1, 2, 3, 4, 5].map((i) => {
-          const x = 84 + (i % 3) * 76, y = 46 + Math.floor(i / 3) * 44;
-          return <g key={i}><rect className={i === 1 ? "gd-card on" : "gd-card"} x={x} y={y} width={68} height={36} rx={6} /><rect className="gd-ico" x={x + 7} y={y + 7} width={12} height={12} rx={3} /><rect className="gd-tl" x={x + 7} y={y + 25} width={40} height={4} rx={2} /></g>;
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} className={i === 0 ? "gd-nav on" : "gd-nav"} x={14} y={44 + i * 18} width={48} height={11} rx={4} />)}
+        <g transform="translate(212 52) rotate(-8)"><rect className="gd-paper" width={34} height={44} rx={2} /><Lines x={5} y={8} w={24} n={4} gap={8} h={3} /></g>
+        <path className="gd-box" d="M206 96l-22-9 10-10 24 9 24-9 10 10-22 9" />
+        <path className="gd-box solid" d="M194 88h48v26a4 4 0 01-4 4h-40a4 4 0 01-4-4z" />
+        <Arrow d="M286 58C272 56 262 62 254 72M262 70l-8 2 0-8" />
+        <circle className="gd-step" cx={300} cy={58} r={8} /><text className="gd-t on" x={300} y={62} textAnchor="middle">1</text>
+        {folders.map((tint, i) => {
+          const x = 82 + i * 76;
+          return (
+            <g key={tint} className={`tint-${tint}`}>
+              <path className="gd-folder-tab" d={`M${x} 150v-12a4 4 0 014-4h36l6 8v8z`} />
+              <rect className="gd-folder" x={x} y={146} width={70} height={60} rx={4} />
+              {[0, 1, 2, 3, 4, 5].map((n) => <rect key={n} className={i === 1 && n === 0 ? "gd-tool on" : "gd-tool"} x={x + 9 + (n % 3) * 19} y={156 + Math.floor(n / 3) * 24} width={13} height={16} rx={2} />)}
+            </g>
+          );
         })}
-        <circle className="gd-step" cx={152} cy={46} r={8} /><text className="gd-t on" x={152} y={50} textAnchor="middle">1</text>
-        <rect className="gd-drop" x={84} y={138} width={224} height={38} rx={6} />
-        <text className="gd-t" x={196} y={161} textAnchor="middle">拖入文件或文件夹</text>
-        <circle className="gd-step" cx={90} cy={138} r={8} /><text className="gd-t on" x={90} y={142} textAnchor="middle">2</text>
-        <rect className="gd-field" x={84} y={188} width={150} height={16} rx={4} />
-        <text className="gd-t" x={92} y={199}>保存位置</text>
-        <rect className="gd-btn" x={246} y={188} width={62} height={16} rx={4} /><text className="gd-t on" x={277} y={199} textAnchor="middle">开始</text>
-        <circle className="gd-step" cx={238} cy={188} r={8} /><text className="gd-t on" x={238} y={192} textAnchor="middle">3</text>
-        <rect className="gd-card" x={322} y={46} width={64} height={130} rx={6} />
-        <text className="gd-t" x={354} y={64} textAnchor="middle">历史记录</text>
-        <Lines x={330} y={74} w={48} n={6} gap={14} h={6} last={0.7} />
+        <circle className="gd-step" cx={164} cy={154} r={8} /><text className="gd-t on" x={164} y={158} textAnchor="middle">2</text>
       </Window>
     </Svg>
   );

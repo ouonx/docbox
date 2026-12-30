@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-
+import { Layer } from "../../components/Layer";
+import { Icon } from "../../icons/Icon";
 export type SignatureEntry = { id: string; name: string; kind: string; created: number; path: string };
 
 const TYPE_FONTS = [
@@ -162,9 +163,9 @@ export function SignatureDialog({ onClose, onUse }: Props) {
   }
 
   return (
-    <div className="reader-modal-layer" onKeyDown={(event) => { event.stopPropagation(); if (event.key === "Escape") onClose(); }}>
+    <Layer className="reader-modal-layer" onKeyDown={(event) => { event.stopPropagation(); if (event.key === "Escape") onClose(); }}>
       <div className="reader-modal dbx-sign-dialog" role="dialog" aria-label="签名">
-        <div className="dbx-sign-head"><b>签名</b><button className="reader-tool" onClick={onClose} title="关闭">✕</button></div>
+        <div className="dbx-sign-head"><b>签名</b><button className="reader-tool" onClick={onClose} title="关闭" aria-label="关闭"><Icon name="close" size={16} /></button></div>
         <div className="reader-tabs" role="tablist">
           {(["library", "draw", "image", "type"] as const).map((key) => <button key={key} role="tab" aria-selected={mode === key} className={mode === key ? "active" : ""} onClick={() => setMode(key)}>{{ library: `我的签名（${entries.length}）`, draw: "手写", image: "导入图片", type: "输入文字" }[key]}</button>)}
         </div>
@@ -198,6 +199,6 @@ export function SignatureDialog({ onClose, onUse }: Props) {
         {error ? <p className="error-text">{error}</p> : null}
         <p className="dbx-sign-hint">签名只保存在本机（应用数据目录），可反复使用。放置后可拖动、拖右下角缩放。这是手写签名图片，不是数字证书签名。</p>
       </div>
-    </div>
+    </Layer>
   );
 }

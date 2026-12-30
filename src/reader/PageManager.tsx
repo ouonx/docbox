@@ -5,6 +5,13 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { openLocalPdf, PasswordCancelled, renderThumbnail, RenderQueue } from "./pdfjs";
 import { usePasswordDialog } from "./PasswordDialog";
 import { parsePageSpec } from "./pageSpec";
+import { Slider } from "../components/Slider";
+import type { HomeDrop } from "../home/HomePage";
+import { TOOLS } from "../product";
+import { ORGANIZE_TEXT as T } from "../text/organize";
+import { ToolDrop, type ToolDropHandle } from "../tools/ToolDrop";
+
+const ORGANIZE = TOOLS.find((tool) => tool.id === "organize-pdf")!;
 
 type Source = { id: number; path: string; name: string; password: string | null; doc: PDFDocumentProxy; close: () => void; sizes: Map<number, { width: number; height: number }> };
 export type PageItem =
@@ -18,7 +25,7 @@ type Props = {
   /** 选择保存位置并调用后端，成功返回结果路径；用户取消返回 null */
   save: (request: ComposeRequest, suggestedName: string, pageCount: number) => Promise<string | null>;
   /** 注册外部拖入文件的处理函数（Tauri 拖放事件由 App 统一接收） */
-  registerDrop: (handler: ((paths: string[]) => void) | null) => void;
+  registerDrop: (drop: HomeDrop | null) => void;
   initialPaths?: string[];
 };
 
@@ -37,6 +44,8 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const [thumbSize, setThumbSize] = useState(132);
+  const [loading, setLoading] = useState(Boolean(initialPaths?.length));
+  const dropRef = useRef<ToolDropHandle>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [spec, setSpec] = useState("");
   const [specRotate, setSpecRotate] = useState(0);
@@ -79,14 +88,14 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
   };
 
   /** 载入 PDF 并把它的页面插入到 index（默认末尾）。 */
-  const addPdfs = useCallback(async (paths: string[], index?: number) => {
+  const addPdfs = useCallback(async (paths: string[], index?: number, quiet = false) => {
     const pdfs = paths.filter((path) => path.toLowerCase().endsWith(".pdf"));
-    if (pdfs.length === 0) { if (paths.length) setMessage({ kind: "error", text: "只能加入 PDF 文件。" }); return; }
+    if (pdfs.length === 0) { if (paths.length) setMessage({ kind: "error", text: `${T.onlyPdf}。` }); return; }
     const added: PageItem[] = [];
     const errors: string[] = [];
     for (const path of pdfs) {
       const name = path.split(/[\\/]/).pop() || path;
-      setBusy(`正在读取 ${name}…`);
+      setBusy(T.reading(name));
       try {
         const existing = sourcesRef.current.find((source) => source.path.toLowerCase() === path.toLowerCase());
         let source = existing;
@@ -98,24 +107,39 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
         }
         for (let page = 0; page < source.doc.numPages; page += 1) added.push({ key: nextKey++, kind: "page", source: source.id, page, rotate: 0 });
       } catch (error) {
-        errors.push(error instanceof PasswordCancelled ? `${name}：未输入密码` : `${name}：${(error as Error)?.message ?? String(error)}`);
+        errors.push(error instanceof PasswordCancelled ? T.noPassword(name) : `${name}：${(error as Error)?.message ?? String(error)}`);
       }
     }
     setBusy("");
     if (added.length) {
-      commit((current) => {
+      // 打开时载入的页不算一步，撤销不会把它们清掉
+      (quiet ? setItems : commit)((current) => {
         const at = index === undefined ? current.length : Math.min(Math.max(index, 0), current.length);
         return [...current.slice(0, at), ...added, ...current.slice(at)];
       });
-      setSelected(new Set(added.map((item) => item.key)));
+      if (!quiet) setSelected(new Set(added.map((item) => item.key)));
     }
-    setMessage(errors.length ? { kind: "error", text: `部分文件未能加入：${errors.join("；")}` } : added.length ? { kind: "info", text: `已加入 ${added.length} 页。` } : null);
+    setMessage(errors.length ? { kind: "error", text: T.partly(errors.join("；")) } : added.length && !quiet ? { kind: "info", text: T.added(added.length) } : null);
   }, [commit, requestPassword]);
 
   const addRef = useRef(addPdfs);
   addRef.current = addPdfs;
   useEffect(() => {
-    registerDrop((paths) => void addRef.current(paths));
+    let last: "yes" | "no" = "yes";
+    const usable = (path: string) => /\.pdf$/i.test(path);
+    registerDrop({
+      over(paths) {
+        if (paths.length) last = paths.some((path) => usable(path) || !/\.[^.\\/]+$/.test(path)) ? "yes" : "no";
+        dropRef.current?.over(last);
+      },
+      leave() { dropRef.current?.over(""); },
+      drop(paths) {
+        const zone = dropRef.current;
+        if (!zone) { void addRef.current(paths); return; }
+        if (!paths.some(usable)) { zone.refuse(T.onlyPdf); return; }
+        void zone.land().then(() => addRef.current(paths));
+      },
+    });
     return () => registerDrop(null);
   }, [registerDrop]);
   // 只在打开页面管理时载入一次队列中已有的 PDF（之后保存产生的任务不再回灌到网格）
@@ -123,7 +147,7 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
   useEffect(() => {
     const paths = initialRef.current;
     initialRef.current = undefined;
-    if (paths?.length) void addRef.current(paths);
+    if (paths?.length) void addRef.current(paths, undefined, true).finally(() => setLoading(false));
   }, []);
 
   const selectedItems = useMemo(() => items.filter((item) => selected.has(item.key)), [items, selected]);
@@ -179,7 +203,7 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
       const next = order.map((index) => ({ ...items[index], key: nextKey++, rotate: (items[index].rotate + specRotate) % 360 }));
       commit(next);
       setSelected(new Set());
-      setMessage({ kind: "info", text: `已按表达式整理为 ${next.length} 页，可继续调整或撤销。` });
+      setMessage({ kind: "info", text: T.applied(next.length) });
     } catch (error) {
       setMessage({ kind: "error", text: (error as Error).message });
     }
@@ -198,13 +222,13 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
     if (!list.length) return;
     const first = list.find((item) => item.kind === "page");
     const base = first && first.kind === "page" ? sourcesRef.current[first.source].name.replace(/\.pdf$/i, "") : "页面";
-    setBusy("正在生成 PDF…");
+    setBusy(T.making);
     setMessage(null);
     try {
       const output = await save(toRequest(list), `${base}_${suffix}.pdf`, list.length);
-      if (output) setMessage({ kind: "info", text: `已保存 ${list.length} 页：${output}` });
+      if (output) setMessage({ kind: "info", text: T.saved(list.length, output) });
     } catch (error) {
-      setMessage({ kind: "error", text: `保存失败：${String(error)}` });
+      setMessage({ kind: "error", text: T.failed(String(error)) });
     } finally {
       setBusy("");
     }
@@ -300,7 +324,7 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
     return best.index + (best.after ? 1 : 0);
   };
   const autoScroll = (y: number) => {
-    const scroller = document.querySelector<HTMLElement>(".main-content");
+    const scroller = gridRef.current;
     if (!scroller) return;
     const rect = scroller.getBoundingClientRect();
     if (y < rect.top + 60) scroller.scrollBy({ top: -18 });
@@ -328,74 +352,70 @@ export function PageManager({ pickPdfs, save, registerDrop, initialPaths }: Prop
   }, []);
 
   const dragKeys = new Set(drag?.keys ?? []);
+  const allPicked = items.length > 0 && selected.size === items.length;
+  /** 顺序变过、或者有几个文件时，才写这一页原来在哪 */
+  const pageOrigin = (item: PageItem, index: number) => {
+    if (item.kind === "blank") return <small>{T.blankPage}</small>;
+    const name = sources[item.source]?.name ?? "";
+    if (sourceCount < 2 && item.page === index) return null;
+    return <small title={name}>{sourceCount > 1 ? `${name.replace(/\.pdf$/i, "")}，` : ""}{T.origin(item.page + 1)}</small>;
+  };
   const sourceCount = new Set(items.flatMap((item) => item.kind === "page" ? [item.source] : [])).size;
 
   return (
     <div className="page-manager" ref={rootRef} tabIndex={-1}>
-      <div className="pm-toolbar" role="toolbar" aria-label="页面管理工具栏">
-        <div className="pm-group">
-          <button className="button primary small" onClick={appendPdf} disabled={Boolean(busy)}>＋ 添加 PDF</button>
-          <button className="button ghost small" onClick={insertFromPdf} disabled={Boolean(busy) || !items.length} title="把其他 PDF 的页面插到选中页之后">从其他 PDF 插入</button>
-          <button className="button ghost small" onClick={insertBlank} disabled={!items.length} title="在选中页之后插入空白页（尺寸同相邻页）">插入空白页</button>
-        </div>
-        <div className="pm-group">
-          <button className="pm-tool" onClick={() => rotate(-90)} disabled={!selected.size} title="向左旋转 90°"><Icon name="rotate_right" className="flip-x" /></button>
-          <button className="pm-tool" onClick={() => rotate(90)} disabled={!selected.size} title="向右旋转 90°"><Icon name="rotate_right" /></button>
-          <button className="pm-tool" onClick={duplicate} disabled={!selected.size} title="复制选中页"><Icon name="content_copy" /></button>
-          <button className="pm-tool danger" onClick={remove} disabled={!selected.size} title="删除选中页（Delete）"><Icon name="delete" /></button>
+      {items.length || past.length ? (
+        <div className="pm-toolbar" role="toolbar" aria-label={T.toolbar}>
+          <button className="button ghost" onClick={insertFromPdf} disabled={Boolean(busy)} title={T.insertHint}><Icon name="add" size={16} />{T.insert}</button>
+          <button className="button ghost" onClick={insertBlank} disabled={!items.length} title={T.blankHint}>{T.blank}</button>
           <span className="pm-sep" />
-          <button className="pm-tool" onClick={undo} disabled={!past.length} title="撤销（Ctrl Z）"><Icon name="undo" /></button>
-          <button className="pm-tool" onClick={redo} disabled={!future.length} title="重做（Ctrl Y）"><Icon name="redo" /></button>
+          <button className="reader-tool" onClick={() => rotate(-90)} disabled={!selected.size} title={T.left} aria-label={T.left}><Icon name="rotate_right" className="flip-x" /></button>
+          <button className="reader-tool" onClick={() => rotate(90)} disabled={!selected.size} title={T.right} aria-label={T.right}><Icon name="rotate_right" /></button>
+          <button className="reader-tool" onClick={duplicate} disabled={!selected.size} title={T.copy} aria-label={T.copy}><Icon name="content_copy" /></button>
+          <button className="reader-tool" onClick={remove} disabled={!selected.size} title={T.remove} aria-label={T.remove}><Icon name="delete" /></button>
+          <button className="reader-tool" onClick={undo} disabled={!past.length} title={T.undo} aria-label={T.undo}><Icon name="undo" /></button>
+          <button className="reader-tool" onClick={redo} disabled={!future.length} title={T.redo} aria-label={T.redo}><Icon name="redo" /></button>
+          <span className="reader-grow" />
+          <span className="pm-count" title={T.tips}>{T.count(items.length, sourceCount, selected.size)}</span>
+          <div className="pm-size" title={T.size}><Slider label={T.size} bare value={thumbSize} min={96} max={220} onChange={setThumbSize} /></div>
+          <button className="text-link" onClick={() => setAdvancedOpen(!advancedOpen)} aria-expanded={advancedOpen} disabled={!items.length}>{T.bySpec}</button>
+          <button className="text-link" onClick={() => setSelected(allPicked ? new Set() : new Set(items.map((item) => item.key)))} disabled={!items.length}>{allPicked ? T.none : T.all}</button>
+          <button className="text-link" onClick={clearAll} disabled={!items.length}>{T.clear}</button>
         </div>
-        <div className="pm-group pm-right">
-          <label className="pm-size" title="缩略图大小"><span>大小</span><input type="range" min="96" max="220" value={thumbSize} onChange={(event) => setThumbSize(Number(event.currentTarget.value))} /></label>
-          <button className="button ghost small" onClick={() => setSelected(new Set(items.map((item) => item.key)))} disabled={!items.length}>全选</button>
-          <button className="button ghost small" onClick={clearAll} disabled={!items.length}>清空</button>
-        </div>
-      </div>
+      ) : null}
+      {advancedOpen && items.length ? (
+        <form className="pm-spec" onSubmit={(event) => { event.preventDefault(); applySpec(); }}>
+          <label className="field"><span>{T.spec}</span><input value={spec} onChange={(event) => setSpec(event.currentTarget.value)} placeholder={T.specHint} autoFocus /><small>{T.specNote}</small></label>
+          <label className="field"><span>{T.rotate}</span><select value={specRotate} onChange={(event) => setSpecRotate(Number(event.currentTarget.value))}><option value={0}>{T.rotateNone}</option><option value={90}>{T.rotateRight}</option><option value={180}>{T.rotateHalf}</option><option value={270}>{T.rotateLeft}</option></select></label>
+          <button className="button ghost">{T.apply}</button>
+        </form>
+      ) : null}
 
-      <div className="pm-status">
-        <span>{items.length ? `共 ${items.length} 页${sourceCount > 1 ? ` · 来自 ${sourceCount} 个 PDF` : ""}${selected.size ? ` · 已选 ${selected.size} 页` : ""}` : "添加一个或多个 PDF，所有页面会排在同一个网格里，可以拖动排序、合并。"}</span>
-        <small>单击选择 · Ctrl 多选 · Shift 连选 · 拖动排序 · Delete 删除 · Ctrl Z 撤销</small>
-      </div>
-      {busy ? <p className="pm-message info">{busy}</p> : message ? <p className={`pm-message ${message.kind}`}>{message.text}</p> : null}
-
-      {items.length === 0 ? (
-        <button className="drop-zone pm-empty" onClick={appendPdf} disabled={Boolean(busy)}><span>＋</span><div><b>点击添加 PDF，或把一个或多个 PDF 拖到这里</b><small>多个 PDF 会合并到同一网格，可自由重排后保存为一个新文件</small></div></button>
+      {items.length === 0 && !loading ? (
+        <div className="tool-files"><ToolDrop ref={dropRef} tool={ORGANIZE} big onPick={() => void appendPdf()} /></div>
       ) : (
         <div className="pm-grid" ref={gridRef} style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${thumbSize + 20}px, 1fr))` }} onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(new Set()); }}>
           {items.map((item, index) => (
             <div key={item.key} data-index={index} className={`page-cell${selected.has(item.key) ? " selected" : ""}${dragKeys.has(item.key) ? " dragging" : ""}${drag?.target === index ? " drop-before" : ""}${drag?.target === items.length && index === items.length - 1 ? " drop-after" : ""}`}
               onPointerDown={(event) => onPointerDown(event, item.key)} onClick={(event) => clickItem(event, item.key)}>
               <PageThumb item={item} source={item.kind === "page" ? sources[item.source] : undefined} size={thumbSize} />
-              <div className="page-cell-meta"><b>{index + 1}</b><small title={item.kind === "page" ? sources[item.source]?.name : "空白页"}>{item.kind === "page" ? `${sourceCount > 1 ? `${sources[item.source]?.name.replace(/\.pdf$/i, "")} · ` : ""}原第 ${item.page + 1} 页` : "空白页"}</small></div>
+              <div className="page-cell-meta"><b>{index + 1}</b>{pageOrigin(item, index)}</div>
               <div className="page-cell-actions">
-                <button onClick={(event) => { event.stopPropagation(); commit((list) => list.map((entry) => entry.key === item.key ? { ...entry, rotate: (entry.rotate + 90) % 360 } : entry)); }} title="旋转 90°"><Icon name="rotate_right" size={15} /></button>
-                <button onClick={(event) => { event.stopPropagation(); commit((list) => list.filter((entry) => entry.key !== item.key)); setSelected((set) => { const next = new Set(set); next.delete(item.key); return next; }); }} title="删除此页"><Icon name="close" size={15} /></button>
+                <button onClick={(event) => { event.stopPropagation(); commit((list) => list.map((entry) => entry.key === item.key ? { ...entry, rotate: (entry.rotate + 90) % 360 } : entry)); }} title={T.turnOne} aria-label={T.turnOne}><Icon name="rotate_right" size={15} /></button>
+                <button onClick={(event) => { event.stopPropagation(); commit((list) => list.filter((entry) => entry.key !== item.key)); setSelected((set) => { const next = new Set(set); next.delete(item.key); return next; }); }} title={T.removeOne} aria-label={T.removeOne}><Icon name="close" size={15} /></button>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      <details className="pm-advanced" open={advancedOpen} onToggle={(event) => setAdvancedOpen((event.currentTarget as HTMLDetailsElement).open)}>
-        <summary>高级：用页码表达式整理</summary>
-        <div>
-          <label className="field"><span>页码范围与顺序（按当前网格顺序编号）</span><input value={spec} onChange={(event) => setSpec(event.currentTarget.value)} placeholder="例如：3,1,2,5-8；倒序 8-1" /><small>省略的页码会被删除；留空表示全部。应用后可继续拖动调整，也可撤销。</small></label>
-          <label className="field"><span>统一旋转</span><select value={specRotate} onChange={(event) => setSpecRotate(Number(event.currentTarget.value))}><option value={0}>不旋转</option><option value={90}>顺时针 90°</option><option value={180}>旋转 180°</option><option value={270}>顺时针 270°</option></select></label>
-          <button className="button ghost small" onClick={applySpec} disabled={!items.length}>应用到网格</button>
-        </div>
-      </details>
-
-      <footer className="run-dock pm-dock">
-        <div className="run-status"><div className="next-step-copy"><span>保存</span><b>{items.length ? `将生成 ${items.length} 页的新 PDF` : "还没有页面"}</b><p>原文件不会被修改；加密的源文件会用已输入的密码读取，生成的新文件不加密。</p></div></div>
-        <div className="run-actions">
-          <button className="button ghost" onClick={() => runSave(selectedItems, "选中页")} disabled={!selectedItems.length || Boolean(busy)}>导出选中页（{selectedItems.length}）</button>
-          <button className="button run-button" onClick={() => runSave(items, "整理")} disabled={!items.length || Boolean(busy)}><span>→</span>保存为新 PDF</button>
-        </div>
+      <footer className="run-dock">
+        <span className={`run-hint${!busy && message?.kind === "error" ? " bad" : ""}`} role="status" title={busy || message?.text}>{busy || message?.text || T.safe}</span>
+        <button className="button ghost" onClick={() => runSave(selectedItems, "选中页")} disabled={!selectedItems.length || Boolean(busy)}>{T.exportPicked}</button>
+        <button className="button primary" onClick={() => runSave(items, "整理")} disabled={!items.length || Boolean(busy)}>{T.save}</button>
       </footer>
 
-      {drag ? <div className="pm-drag-ghost" style={{ left: drag.x + 14, top: drag.y + 14 }}>移动 {drag.keys.length} 页</div> : null}
+      {drag ? <div className="pm-drag-ghost" style={{ left: drag.x + 14, top: drag.y + 14 }}>{T.moving(drag.keys.length)}</div> : null}
       {passwordDialog}
     </div>
   );
@@ -439,7 +459,7 @@ function PageThumb({ item, source, size }: { item: PageItem; source?: Source; si
   const style = { width: natural.width * fit, height: natural.height * fit, transform: `rotate(${item.rotate}deg)` };
   return (
     <div className="page-thumb" ref={ref} style={{ width: size, height: size }}>
-      {item.kind === "blank" ? <div className="page-paper blank" style={style}><span>空白页</span></div>
+      {item.kind === "blank" ? <div className="page-paper blank" style={style}><span>{T.blankPage}</span></div>
         : <div className="page-paper" style={style}>{thumb ? <img src={thumb.url} alt="" draggable={false} /> : <i className="page-loading" />}</div>}
       {item.rotate ? <em className="page-rotate-badge">{item.rotate}°</em> : null}
     </div>

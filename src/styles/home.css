@@ -4,27 +4,8 @@
 .docbox-app .text-link:disabled { color: var(--db-faint); }
 
 
-.docbox-app .mini-tool-icon { flex: none; display: grid; place-items: center; color: var(--db-mute); }
 
 .docbox-app .tool-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--db-rs); background: var(--db-side); color: var(--db-mute); }
 
 /* 快速开始 */
-.docbox-app .quick-picker-card { position: relative; width: min(880px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 20px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-bg); box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
-.docbox-app .quick-picker-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.docbox-app .quick-picker-card > header p:not(.eyebrow) { margin-top: 2px; color: var(--db-faint); font-size: var(--db-fs-small); }
-.docbox-app .quick-engine-note { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; padding: 10px 12px; border-radius: var(--db-rs); background: var(--db-warn-soft); }
-.docbox-app .quick-engine-note > span { color: var(--db-warn); font-weight: 600; }
-.docbox-app .quick-engine-note b { display: block; color: var(--db-warn); font-weight: 500; }
-.docbox-app .quick-engine-note small { display: block; color: var(--db-mute); font-size: var(--db-fs-small); }
-.docbox-app .quick-picker-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-.docbox-app .quick-picker-groups h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.docbox-app .quick-picker-groups > section > div { display: flex; flex-direction: column; gap: 1px; }
-.docbox-app .quick-tool { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); text-align: left; }
-.docbox-app .quick-tool:hover:not(:disabled) { background: var(--db-nav-on); color: var(--db-ink); }
-.docbox-app .quick-tool > span { display: grid; place-items: center; }
-.docbox-app .quick-tool b { flex: 1; min-width: 0; overflow: hidden; color: var(--db-ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.docbox-app .quick-tool small { display: none; }
-.docbox-app .quick-tool i { color: var(--db-faint); font-style: normal; }
-.docbox-app .quick-tool.locked b { color: var(--db-faint); }
-.docbox-app .quick-tool.locked small { display: block; color: var(--db-warn); font-size: var(--db-fs-caption); }
 

@@ -7,7 +7,7 @@
 .docbox-app .tool-head { --folder: var(--db-side); }
 .docbox-app .tool-head-art { flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin-right: 4px; border-radius: var(--db-rs); background: var(--db-side); }
 .docbox-app .tool-page { flex: 1; min-height: 0; width: 100%; max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; }
-.docbox-app .organize-page { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.docbox-app .organize-page { flex: 1; min-height: 0; width: 100%; max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; }
 .docbox-app .tool-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--db-panel-w); gap: 14px; }
 .docbox-app .tool-files { min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--db-line); border-radius: var(--db-r); }
 .docbox-app .tool-files > .list-rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; }

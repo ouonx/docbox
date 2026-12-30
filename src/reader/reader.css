@@ -79,13 +79,13 @@
 .docbox-app .pdf-reader.dark .reader-thumbs button > span { background: #2b2a28; }
 .docbox-app .pdf-reader.dark .reader-container .pdfViewer .page { background: #222; }
 
-.docbox-app .reader-modal-layer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgb(0 0 0 / .55); }
-.docbox-app .reader-modal { width: min(360px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-bg); color: var(--db-ink); box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
-.docbox-app .reader-modal b { font-size: var(--db-fs-section); font-weight: 600; }
+.docbox-app .reader-modal-layer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgb(0 0 0 / .5); }
+.docbox-app .reader-modal { width: min(360px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--db-float-line); border-radius: 10px; background: var(--db-bg); color: var(--db-ink); box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
+.docbox-app .reader-modal > b, .docbox-app .dbx-sign-head b { font-size: var(--db-fs-title); font-weight: 600; overflow-wrap: anywhere; }
 .docbox-app .reader-modal p { margin: 0; color: var(--db-mute); font-size: var(--db-fs-small); overflow-wrap: anywhere; }
 .docbox-app .reader-modal input { height: var(--db-control); padding: 0 10px; border: 1px solid var(--db-line); border-radius: var(--db-rs); background: var(--db-side); color: var(--db-ink); font-size: var(--db-fs-body); }
 .docbox-app .reader-modal input:focus { border-color: var(--db-acc); outline: none; }
-.docbox-app .reader-modal small { color: var(--db-faint); font-size: var(--db-fs-caption); }
+.docbox-app .reader-modal small { color: var(--db-mute); font-size: var(--db-fs-small); }
 .docbox-app .reader-modal > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .docbox-app .reader-progress { display: block; height: 4px; overflow: hidden; border-radius: 99px; background: var(--db-line); }
 .docbox-app .reader-progress em { display: block; height: 100%; background: var(--db-acc); }
@@ -95,24 +95,21 @@
 .docbox-app .pdf-reader.compact .reader-zoom-label { display: none; }
 
 /* 页面管理 */
-.docbox-app .page-manager { outline: none; }
-.docbox-app .pm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-side); }
-.docbox-app .pm-group { display: flex; align-items: center; gap: 4px; }
-.docbox-app .pm-right { margin-left: auto; }
-.docbox-app .pm-sep { width: 1px; height: 18px; margin: 0 3px; background: var(--db-line); }
-.docbox-app .pm-tool { width: 30px; height: 30px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--db-rs); background: transparent; color: var(--db-mute); font-size: 15px; }
-.docbox-app .pm-tool:hover:not(:disabled) { background: var(--db-float); color: var(--db-ink); }
-.docbox-app .pm-tool:disabled { opacity: .35; }
-.docbox-app .pm-tool.danger:hover:not(:disabled) { color: var(--db-bad); }
-.docbox-app .pm-size { display: flex; align-items: center; gap: 6px; color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .pm-size input { width: 90px; }
-.docbox-app .pm-status { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 10px 2px 8px; color: var(--db-mute); font-size: var(--db-fs-small); }
-.docbox-app .pm-status small { color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .pm-message { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--db-rs); font-size: var(--db-fs-small); overflow-wrap: anywhere; }
-.docbox-app .pm-message.info { background: var(--db-acc-soft); color: var(--db-acc-ink); }
-.docbox-app .pm-message.error { background: var(--db-bad-soft); color: var(--db-bad); }
-.docbox-app .drop-zone.pm-empty { min-height: 220px; }
-.docbox-app .pm-grid { display: grid; gap: 12px; min-height: 240px; padding: 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-canvas); user-select: none; }
+.docbox-app .page-manager { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; }
+.docbox-app .pm-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.docbox-app .pm-sep { width: 1px; height: 18px; margin: 0 6px; background: var(--db-line); }
+.docbox-app .pm-toolbar .text-link { margin-left: 8px; }
+.docbox-app .pm-count { color: var(--db-mute); font-size: var(--db-fs-small); }
+.docbox-app .pm-size { width: 92px; margin: 0 6px 0 10px; }
+.docbox-app .pm-size .slider > span { display: none; }
+@media (max-width: 900px) { .docbox-app .pm-size { display: none; } }
+.docbox-app .pm-spec { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 12px; align-items: start; margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
+.docbox-app .pm-spec .field { margin-top: 0; }
+.docbox-app .pm-spec > .button { margin-top: 23px; }
+.docbox-app .page-manager > .tool-files { flex: 1; }
+.docbox-app .page-manager .run-hint { text-align: left; }
+.docbox-app .page-manager .run-hint.bad { color: var(--db-bad); }
+.docbox-app .pm-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 12px; padding: 14px; border: 1px solid var(--db-line); border-radius: var(--db-r); background: var(--db-canvas); user-select: none; }
 .docbox-app .page-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px 6px; border: 2px solid transparent; border-radius: var(--db-r); cursor: grab; touch-action: none; }
 .docbox-app .page-cell:hover { background: var(--db-side); }
 .docbox-app .page-cell.selected { border-color: var(--db-acc); background: var(--db-acc-soft); }
@@ -121,7 +118,7 @@
 .docbox-app .page-cell.drop-before::before { left: -9px; }
 .docbox-app .page-cell.drop-after::after { right: -9px; }
 .docbox-app .page-thumb { position: relative; display: grid; place-items: center; }
-.docbox-app .page-paper { display: grid; place-items: center; background: var(--db-paper); box-shadow: 0 1px 6px rgb(0 0 0 / .4); transition: transform .15s ease; }
+.docbox-app .page-paper { display: grid; place-items: center; background: var(--db-paper); box-shadow: 0 1px 6px rgb(0 0 0 / .4); transition: transform .2s var(--db-ease); }
 .docbox-app .page-paper img { width: 100%; height: 100%; display: block; pointer-events: none; }
 .docbox-app .page-paper.blank span { color: var(--db-faint); font-size: var(--db-fs-caption); }
 .docbox-app .page-loading { width: 22px; height: 22px; border: 2px solid #d8d6cf; border-top-color: var(--db-acc); border-radius: 50%; animation: pm-spin 1s linear infinite; }
@@ -135,12 +132,6 @@
 .docbox-app .page-cell-actions button { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--db-float-line); border-radius: var(--db-rs); background: var(--db-float); color: var(--db-mute); font-size: 12px; }
 .docbox-app .page-cell-actions button:hover { color: var(--db-ink); }
 .docbox-app .pm-drag-ghost { position: fixed; z-index: 70; padding: 6px 10px; border-radius: var(--db-rs); background: var(--db-acc); color: var(--db-on-acc); font-size: var(--db-fs-small); font-weight: 600; pointer-events: none; box-shadow: 0 8px 20px rgb(0 0 0 / .45); }
-.docbox-app .pm-advanced { margin-top: 12px; border: 1px solid var(--db-line); border-radius: var(--db-r); }
-.docbox-app .pm-advanced summary { padding: 10px 14px; color: var(--db-mute); font-size: var(--db-fs-small); font-weight: 500; cursor: pointer; }
-.docbox-app .pm-advanced > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; padding: 0 14px 14px; }
-.docbox-app .pm-advanced .field { margin-top: 0; }
-.docbox-app .pm-dock { margin-top: 14px; }
-@media (max-width: 900px) { .docbox-app .pm-advanced > div { grid-template-columns: 1fr; } .docbox-app .pm-right { margin-left: 0; } }
 
 /* 标注工具栏、叠加层与签名 */
 .docbox-app .dbx-annot-bar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-height: 40px; padding: 5px 10px; border-bottom: 1px solid var(--db-line); background: var(--db-side); color: var(--db-mute); }
@@ -212,7 +203,3 @@
 .docbox-app .dbx-sign-remove { align-self: flex-end; border: 0; background: transparent; color: var(--db-faint); font-size: var(--db-fs-caption); }
 .docbox-app .dbx-sign-remove:hover { color: var(--db-bad); }
 .docbox-app .dbx-sign-empty, .docbox-app .dbx-sign-hint { color: var(--db-faint); font-size: var(--db-fs-small); }
-.docbox-app .pm-dock .next-step-copy { min-width: 0; }
-.docbox-app .pm-dock .next-step-copy > span { display: block; color: var(--db-faint); font-size: var(--db-fs-caption); }
-.docbox-app .pm-dock .next-step-copy > b { display: block; color: var(--db-ink); font-weight: 500; }
-.docbox-app .pm-dock .next-step-copy > p { color: var(--db-faint); font-size: var(--db-fs-caption); }

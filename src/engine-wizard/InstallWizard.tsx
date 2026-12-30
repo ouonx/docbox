@@ -7,7 +7,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { Icon } from "../icons/Icon";
 import { CATEGORY_COPY, planFor, type EngineCategory, type EnginePreferences, type EngineStatus } from "../engines";
 import "./wizard.css";
-
+import { Layer } from "../components/Layer";
 type Choice = "wps" | "libreoffice";
 type Step = "choose" | "install" | "result";
 type Outcome = "success" | "ready" | "repair" | "lo-missing" | "notfound" | "failed";
@@ -146,9 +146,9 @@ export function InstallWizard({ status, preferences, detect, onClose, onResetPre
   const addedLabel = added.length ? (added.some((id) => WPS_IDS.includes(id)) ? "WPS" : added.includes("libreoffice") ? "LibreOffice" : status?.engines[added[0]]?.label ?? "转换引擎") : "";
 
   return (
-    <div className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="ew-title">
+    <Layer className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="ew-title">
       <section className="ew-card">
-        <button className="icon-button modal-close" onClick={onClose} aria-label="关闭安装向导">×</button>
+        <button className="icon-button modal-close" onClick={onClose} aria-label="关闭安装向导"><Icon name="close" /></button>
         <ol className="ew-steps" aria-label="步骤">
           {["选择", "下载安装", "等待安装", "结果"].map((label, index) => {
             // 下载安装与等待安装同时进行：安装页同时点亮第 2、3 步
@@ -238,7 +238,7 @@ export function InstallWizard({ status, preferences, detect, onClose, onResetPre
           </div>
         ) : null}
       </section>
-    </div>
+    </Layer>
   );
 }
 

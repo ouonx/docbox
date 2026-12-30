@@ -30,13 +30,10 @@
 }
 
 /* 应用内确认框 */
-.docbox-app .confirm-layer { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--db-canvas) 62%, transparent); }
-.docbox-app .confirm-box { width: min(420px, 100%); padding: 18px 18px 16px; border: 1px solid var(--db-float-line); border-radius: var(--db-r); background: var(--db-float); box-shadow: 0 18px 48px rgb(0 0 0 / .45); }
+.docbox-app .confirm-layer { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .5); }
+.docbox-app .confirm-box { width: min(420px, 100%); padding: 18px 18px 16px; border: 1px solid var(--db-float-line); border-radius: 10px; background: var(--db-bg); box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
 .docbox-app .confirm-box header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.docbox-app .confirm-box h2 { font-size: var(--db-fs-section); }
-.docbox-app .confirm-mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--db-acc-soft); color: var(--db-acc-ink); font-size: var(--db-fs-small); font-weight: 700; }
-.docbox-app .confirm-box.warning .confirm-mark { background: var(--db-warn-soft); color: var(--db-warn); }
-.docbox-app .confirm-box.error .confirm-mark { background: var(--db-bad-soft); color: var(--db-bad); }
+.docbox-app .confirm-box h2 { font-size: var(--db-fs-title); }
 .docbox-app .confirm-box > p { color: var(--db-mute); font-size: var(--db-fs-body); white-space: pre-line; }
 .docbox-app .confirm-box footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .docbox-app .confirm-box .button { min-width: 76px; }

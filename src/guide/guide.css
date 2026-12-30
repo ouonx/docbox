@@ -159,3 +159,11 @@
   .docbox-app .gd-w-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .docbox-app .gd-w-actions { flex-wrap: wrap; justify-content: flex-end; }
 }
+
+/* 首页示意图里的盒子和文件夹 */
+.docbox-app .gd-box { fill: var(--db-side); stroke: var(--db-mute); stroke-width: 1.4; stroke-linejoin: round; }
+.docbox-app .gd-box.solid { fill: var(--db-float); }
+.docbox-app .gd-folder { fill: var(--db-folder); }
+.docbox-app .gd-folder-tab { fill: var(--tab); }
+.docbox-app .gd-tool { fill: var(--tint-dim); }
+.docbox-app .gd-tool.on { fill: var(--tint); }

@@ -14,6 +14,7 @@ import { printDocument } from "./print";
 import { useAnnotator } from "./annotate/useAnnotator";
 import { useSearchResults } from "./search/useSearchResults";
 import { SearchResultList } from "./search/SearchResultList";
+import { Layer } from "../components/Layer";
 import { BackToRead } from "../shell/BackToRead";
 import { usePanZoom, MAX_ZOOM, MIN_ZOOM } from "./usePanZoom";
 import { useContentEditor } from "../edit/useContentEditor";
@@ -499,7 +500,7 @@ export function PdfReader({ path, compact = false, onOpenFile, onOpenInReader, o
           </aside>
         ) : null}
       </div>
-      {printing ? <div className="reader-modal-layer"><div className="reader-modal"><b>正在准备打印</b><p>已处理 {printing.done} / {printing.total} 页（按 150 DPI 渲染）</p><i className="reader-progress"><em style={{ width: `${Math.round((printing.done / Math.max(1, printing.total)) * 100)}%` }} /></i><div><button className="button ghost small" onClick={printing.cancel}>取消</button></div></div></div> : null}
+      {printing ? <Layer className="reader-modal-layer"><div className="reader-modal"><b>正在准备打印</b><p>第 {printing.done} / {printing.total} 页</p><i className="reader-progress"><em style={{ width: `${Math.round((printing.done / Math.max(1, printing.total)) * 100)}%` }} /></i><div><button className="button ghost small" onClick={printing.cancel}>取消</button></div></div></Layer> : null}
       {passwordDialog}
       {annotator.portals}
       {content.portals}

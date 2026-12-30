@@ -4,7 +4,7 @@
 // 键盘：Enter 确定（焦点在“取消”上时为取消）、Esc 取消、Tab/Shift+Tab 焦点圈在对话框内，关闭后焦点回到原处。
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-
+import { Layer } from "./Layer";
 export type ConfirmOptions = { title?: string; kind?: "info" | "warning" | "error"; okLabel?: string; cancelLabel?: string };
 type Request = ConfirmOptions & { id: number; message: string; resolve: (ok: boolean) => void };
 
@@ -79,10 +79,9 @@ function ConfirmBox({ request, onDone }: { request: Request; onDone: (ok: boolea
   const title = request.title && request.title !== "DocBox" ? request.title : kind === "warning" ? "请确认" : "DocBox";
   // 点遮罩或正文不关闭；点完把焦点放回按钮（不能在 mousedown 里 preventDefault，否则 WebView2 会失去键盘焦点）
   return (
-    <div className="confirm-layer" onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) (boxRef.current?.contains(lastFocus.current) ? lastFocus.current : cancelRef.current)?.focus(); }}>
+    <Layer className="confirm-layer" onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) (boxRef.current?.contains(lastFocus.current) ? lastFocus.current : cancelRef.current)?.focus(); }}>
       <div ref={boxRef} onFocus={(event) => { if ((event.target as HTMLElement).tagName === "BUTTON") lastFocus.current = event.target as HTMLElement; }} className={`confirm-box ${kind}`} role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
         <header>
-          <span className="confirm-mark" aria-hidden="true">{kind === "info" ? "i" : "!"}</span>
           <h2 id="confirm-title">{title}</h2>
         </header>
         <p id="confirm-message">{request.message}</p>
@@ -91,6 +90,6 @@ function ConfirmBox({ request, onDone }: { request: Request; onDone: (ok: boolea
           <button ref={okRef} className={kind === "info" ? "button primary" : "button primary confirm-danger"} onClick={() => onDone(true)}>{request.okLabel ?? "确定"}</button>
         </footer>
       </div>
-    </div>
+    </Layer>
   );
 }

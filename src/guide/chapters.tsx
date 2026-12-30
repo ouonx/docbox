@@ -24,11 +24,11 @@ export const Key = ({ children }: { children: string }) => <kbd>{children}</kbd>
 export const CHAPTERS: Chapter[] = [
   {
     id: "start", title: "开始使用", short: "开始使用", icon: "home",
-    lead: "三件事就能上手：用首页工具处理文件、打开 PDF 阅读编辑、放心地在本机完成。",
+    lead: "把文件拖进首页的盒子，选要做什么，点“开始”。",
     steps: [
-      <>在首页按分类找到工具（转换为 PDF、PDF 导出、OCR、PDF 工具），点一下进入。</>,
-      <>添加文件：支持多选、整个文件夹，也可以直接拖进窗口；然后选择保存位置，点“开始”。</>,
-      <>完成后可以预览结果、打开所在位置；以前处理过的文件在“历史记录”里。逐文件的工具一次会处理列表里所有等待中的文件。</>,
+      <>把文件拖到首页，盒子下面能用的工具会亮起来，点一个就带着文件进去。也可以先点文件夹里的工具，再放文件。</>,
+      <>在工具页可以继续拖文件或整个文件夹进来，右边改设置，下面选保存位置，然后点“开始”。</>,
+      <>完成后点文件名可以预览，也可以直接打开。以前处理过的文件在“转换历史”里。想不起工具在哪，按 <Key>Ctrl</Key> <Key>K</Key> 输入名字。</>,
     ],
     diagram: <StartDiagram />,
     go: [{ label: "选个工具试试", tool: "mixed-pdf" }, { label: "打开一个 PDF", tool: "read-pdf" }],
@@ -38,8 +38,8 @@ export const CHAPTERS: Chapter[] = [
     id: "read", title: "阅读与查找", short: "阅读与查找", icon: "chrome_reader_mode",
     lead: "像阅读器一样连续滚动浏览，带缩略图、书签目录和全文搜索。",
     steps: [
-      <>点击“阅读 PDF”选择文件（支持加密 PDF），进入“阅读”模式。</>,
-      <>左侧切换缩略图与书签目录，点一下即可跳页；<Key>Ctrl</Key> <Key>F</Key> 打开全文搜索，命中处会高亮。</>,
+      <>点左边的“阅读和打印”，把 PDF 拖进去，或者从盒子里点一个最近看过的。有密码的 PDF 会先问密码。</>,
+      <>左侧切换缩略图与书签目录，点一下即可跳页；按 <Key>Ctrl</Key> <Key>F</Key> 在右栏搜索全文，找到的地方会高亮。</>,
       <>需要时旋转查看、切换暗色页面，或按 <Key>Ctrl</Key> <Key>P</Key> 打印。</>,
     ],
     diagram: <ReadDiagram />,
@@ -63,12 +63,12 @@ export const CHAPTERS: Chapter[] = [
     lead: "在缩略图网格里重新安排页面，也可以把多个 PDF 合并后一起重排。",
     steps: [
       <>打开 PDF 后进入“页面”模式，或在首页选择“整理 PDF 页面”（可一次加入多个 PDF）。</>,
-      <>拖动缩略图调整顺序；选中页面后可旋转、删除、复制，或在需要的位置插入空白页。</>,
-      <>确认后保存为新的 PDF，原文件保持不变。</>,
+      <>拖动缩略图调整顺序；选中页面后可旋转、删除、复制，或在它后面插入空白页、插入别的 PDF。</>,
+      <>点“保存为新 PDF”，原文件不变。只要其中几页时，选中后点“导出选中页”。</>,
     ],
     diagram: <PagesDiagram />,
     go: [{ label: "整理 PDF 页面", tool: "organize-pdf" }],
-    note: "拆分、合并、压缩等批量操作见“其他 PDF 工具”一章。",
+    note: "拆分、合并、压缩等批量操作见“PDF 工具”一章。",
   },
   {
     id: "edit", title: "编辑 · 改内容", short: "编辑 · 改内容", icon: "edit",
@@ -95,19 +95,19 @@ export const CHAPTERS: Chapter[] = [
     note: "标注写成标准 PDF 注释，常见阅读器都能显示；改内容和标注共用一套撤销与重做。",
   },
   {
-    id: "topdf", title: "转换为 PDF", short: "转换为 PDF", icon: "note_add",
+    id: "topdf", title: "转成 PDF", short: "转成 PDF", icon: "note_add",
     lead: "把 Word、Excel、PPT、文本、网页和图片转成 PDF，Office 文件借用本机的 Office 或 WPS 排版。",
     steps: [
-      <>首页选“文件转 PDF”（混合文件）、“批量转 PDF”，或 Word、PowerPoint、Excel / CSV 等专用工具。</>,
+      <>“文件转 PDF”把不同类型的文件合成一个 PDF；“批量转 PDF”一个文件转一个；也可以用 Word、PowerPoint、Excel 等专用工具。</>,
       <>添加文件或整个文件夹，选择保存位置，点“开始”；每个文件都有单独的进度和结果。</>,
-      <>图片合并 PDF 按队列顺序成页，可上移下移调整；扫描件风格 PDF 会做灰度和对比度增强。</>,
+      <>图片合并 PDF 按列表顺序成页，可上移下移调整；扫描件风格 PDF 会做灰度和对比度增强。</>,
     ],
     diagram: <ConvertDiagram />,
     go: [{ label: "文件转 PDF", tool: "mixed-pdf" }, { label: "图片合并 PDF", tool: "images-pdf" }],
     note: "Word、Excel 没有 Office / WPS 时有内置简易版式，PowerPoint 则必须有 Office 或 WPS。文本、Markdown、HTML 和图片转换已内置。",
   },
   {
-    id: "export", title: "PDF 导出与 OCR", short: "导出与 OCR", icon: "output",
+    id: "export", title: "从 PDF 导出与 OCR", short: "导出与 OCR", icon: "output",
     lead: "把 PDF 导出为 Word、Excel、PPT、图片、文本，扫描件用离线 OCR 识别成文字。",
     steps: [
       <>电子版 PDF：选“PDF 转 Word / Excel / PPT / 文本 / Markdown / 图片”，加文件、选位置、开始。Excel 导出会识别有框和无框表格。</>,
@@ -119,10 +119,10 @@ export const CHAPTERS: Chapter[] = [
     note: "复杂版式导出后可能需要微调；扫描质量越好，OCR 越准。",
   },
   {
-    id: "tools", title: "其他 PDF 工具", short: "其他 PDF 工具", icon: "build",
+    id: "tools", title: "PDF 工具", short: "PDF 工具", icon: "build",
     lead: "合并、拆分、压缩、水印页码和加解密，都是选工具、加文件、开始三步。",
     steps: [
-      <>合并 PDF：按队列顺序合成一个文件；拆分 PDF：按单页或每 N 页拆开，结果自动打包 ZIP。</>,
+      <>合并 PDF：按列表顺序合成一个文件；拆分 PDF：按单页或每 N 页拆开，结果自动打包 ZIP。</>,
       <>压缩 PDF 做无损结构优化；水印与页码可添加文字、图片或图案水印，也可加连续页码。</>,
       <>加密 PDF 使用 AES-256 密码；解密 PDF 输入原密码，导出不再加密的副本。</>,
     ],
@@ -151,6 +151,7 @@ export const SHORTCUTS: ShortcutGroup[] = [
   {
     title: "文档",
     rows: [
+      { keys: ["Ctrl", "K"], text: "查找工具" },
       { keys: ["Ctrl", "F"], text: "全文搜索" },
       { keys: ["Ctrl", "P"], text: "打印" },
       { keys: ["Ctrl", "S"], text: "另存为（编辑模式）" },
@@ -172,5 +173,5 @@ export const PRIVACY_POINTS: { title: string; text: string }[] = [
   { title: "OCR 离线识别", text: "中文和英文识别不需要联网。" },
   { title: "借用本机软件", text: "Office、Word、Excel、PPT 转 PDF 使用本机已安装的 Office 或 WPS，文件不会离开电脑。" },
   { title: "原文件不变", text: "编辑和标注只在“另存为…”时生成新文件，原文件保持原样。" },
-  { title: "历史记录在本机", text: "可在“设置”里关闭记录，或随时清空。" },
+  { title: "转换历史在本机", text: "可在“设置”里关闭记录，或随时清空。" },
 ];

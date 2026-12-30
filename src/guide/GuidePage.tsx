@@ -154,7 +154,7 @@ function FaqSection() {
       <label className="gd-search">
         <Icon name="search" size={16} />
         <input type="search" value={query} placeholder="搜索问题，例如：保存、遮盖、检测" aria-label="搜索常见问题" onChange={(event) => setQuery(event.target.value)} />
-        {query ? <button className="icon-button" aria-label="清除搜索" onClick={() => setQuery("")}>×</button> : null}
+        {query ? <button className="icon-button" aria-label="清除搜索" onClick={() => setQuery("")}><Icon name="close" size={16} /></button> : null}
       </label>
       {keyword ? <p className="gd-search-count">找到 {total} 个问题</p> : null}
       {groups.length === 0 ? <p className="gd-empty">没有找到相关问题，换个关键词试试。</p> : null}

@@ -10,12 +10,13 @@ import { stampIsEmpty } from "../stamp/StampSettings";
 import { cancelConversion, isCancelled, listenConvertProgress, type ConvertProgress } from "../components/convertProgress";
 import { PER_FILE, runPerFileTool, type PerFileOutput, type ToolOptions } from "../tools/perFile";
 import { needsToolPassword, ToolSettings } from "../tools/ToolSettings";
+import { TOOL_LINE } from "../text/tools";
 import "../styles/doc-panel.css";
 
-const SECTIONS: { title: string; ids: ToolId[] }[] = [
-  { title: "转为其他格式", ids: ["pdf-word", "pdf-excel", "pdf-ppt", "pdf-images", "pdf-text", "pdf-markdown"] },
-  { title: "文字识别（扫描件）", ids: ["ocr-searchable", "ocr-word", "ocr-text"] },
-  { title: "PDF 处理", ids: ["compress-pdf", "stamp-pdf", "split-pdf", "encrypt-pdf", "decrypt-pdf"] },
+const SECTIONS: { title: string; tint: string; ids: ToolId[] }[] = [
+  { title: "转为其他格式", tint: "tint-export", ids: ["pdf-word", "pdf-excel", "pdf-ppt", "pdf-images", "pdf-text", "pdf-markdown"] },
+  { title: "文字识别", tint: "tint-ocr", ids: ["ocr-searchable", "ocr-word", "ocr-text"] },
+  { title: "处理这个 PDF", tint: "tint-pdf", ids: ["compress-pdf", "stamp-pdf", "split-pdf", "encrypt-pdf", "decrypt-pdf"] },
 ];
 
 export type DocConversionRecord = { source: string; output?: string; error?: string; skipped?: boolean; notices?: QualityNoticeItem[]; tool: string; engine?: string; pages?: number; duration: number };
@@ -38,8 +39,6 @@ type Props = {
   onRecord: (record: DocConversionRecord, panelVisible: boolean) => void;
   onOpenResult: (path: string) => void;
   onRevealResult: (path: string) => void;
-  /** 结果是 PDF 时可在文档界面打开。 */
-  onOpenInDoc: (path: string) => void;
   presentationReady?: boolean;
 };
 
@@ -69,7 +68,7 @@ function formatSeconds(ms: number) {
 }
 
 export function ConvertPanel(props: Props) {
-  const { path, documentPassword, pages, options, onOptionsChange, outputFolder, onChooseFolder, onResetFolder, onHandOff, onRecord, onOpenResult, onRevealResult, onOpenInDoc } = props;
+  const { path, documentPassword, pages, options, onOptionsChange, outputFolder, onChooseFolder, onResetFolder, onHandOff, onRecord, onOpenResult, onRevealResult } = props;
   const [toolId, setToolId] = useState<ToolId | null>(latestRun.status === "running" ? latestRun.toolId : lastToolId);
   const [run, setRun] = useState<RunState>(() => latestRun);
   const [now, setNow] = useState(() => Date.now());
@@ -77,6 +76,10 @@ export function ConvertPanel(props: Props) {
   // 阶段文字 / 页进度（convert-progress 事件）；没有事件时显示不确定进度条
   const [progress, setProgress] = useState<ConvertProgress | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  // 只有看着它完成时才画对勾
+  const lastStatus = useRef(run.status);
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => { setFresh(lastStatus.current === "running" && run.status === "done"); lastStatus.current = run.status; }, [run.status]);
   const runningJobId = run.status === "running" ? run.jobId : null;
   useEffect(() => {
     setProgress(null); setCancelling(false);
@@ -112,13 +115,12 @@ export function ConvertPanel(props: Props) {
           <small>{progress?.hint ? `${progress.hint}。` : ""}已用 {formatSeconds(now - run.startedAt)}。在本机处理，可继续阅读；切换模式不会中断。</small>
           <div className="convert-run-actions"><button className="button ghost small" disabled={cancelling} onClick={() => { setCancelling(true); void cancelConversion(run.jobId); }}>取消</button></div>
         </> : run.status === "done" ? <>
-          <b><Icon name="check" size={16} />{run.result.detail}</b>
+          <b><svg className={fresh ? "tick fresh" : "tick"} viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l4 4 7-8" pathLength="1" /></svg>{run.result.detail}</b>
           <small title={output}>{baseName(output)} · 用时 {formatSeconds(run.duration)}</small>
           <QualityNotices notices={run.result.notices} />
           <div className="convert-run-actions">
             <button className="button ghost small" onClick={() => onOpenResult(output)}>打开结果</button>
-            <button className="button ghost small" onClick={() => onRevealResult(output)}>在文件夹中显示</button>
-            {output.toLowerCase().endsWith(".pdf") ? <button className="button ghost small" onClick={() => onOpenInDoc(output)}>在 DocBox 中打开</button> : null}
+            <button className="button ghost small" onClick={() => onRevealResult(output)}>打开所在位置</button>
           </div>
         </> : <>
           <b><Icon name="info" size={16} />{run.cancelled ? "已取消" : run.skipped ? "已跳过" : "处理失败"}</b>
@@ -133,21 +135,20 @@ export function ConvertPanel(props: Props) {
       <div className="convert-panel">
         {runCard}
         {SECTIONS.map((section) => (
-          <section key={section.title}>
+          <section key={section.title} className={section.tint}>
             <h3>{section.title}</h3>
             {section.ids.map((id) => {
               const item = TOOLS.find((entry) => entry.id === id);
               if (!item) return null;
               return (
-                <button key={id} className="convert-item" onClick={() => setToolId(id)} title={item.description}>
+                <button key={id} className="convert-item" onClick={() => setToolId(id)}>
                   <Icon name={TOOL_ICONS[id]} size={16} />
-                  <span><b>{item.title}</b><small>{item.description}</small></span>
+                  <span><b>{item.title}</b><small>{TOOL_LINE[id]}</small></span>
                 </button>
               );
             })}
           </section>
         ))}
-        <p className="convert-note">点一项后在右栏直接设置并开始，结果保存到“保存到”文件夹（默认与原文件相同位置）。</p>
       </div>
     );
   }
@@ -189,9 +190,9 @@ export function ConvertPanel(props: Props) {
 
   return (
     <div className="convert-panel convert-detail">
-      <button className="convert-back" onClick={() => setToolId(null)} disabled={running && !otherRunning}><Icon name="keyboard_arrow_down" size={16} className="rot-90" />全部转换工具</button>
-      <h3 className="convert-title"><Icon name={TOOL_ICONS[toolId]} size={18} />{tool.title}</h3>
-      <p className="convert-desc">{tool.description}</p>
+      <button className="convert-back" onClick={() => setToolId(null)} disabled={running && !otherRunning}><Icon name="arrow_back" size={16} />全部转换工具</button>
+      <h3 className={`convert-title tint-${tool.group}`}><Icon name={TOOL_ICONS[toolId]} size={18} />{tool.title}</h3>
+      <p className="convert-desc">{TOOL_LINE[toolId]}</p>
       <div className="convert-file" title={path ?? ""}><Icon name="picture_as_pdf" size={15} /><span>{path ? baseName(path) : "未打开文档"}</span>{pages ? <em>{pages} 页</em> : null}</div>
       <fieldset className="convert-settings" disabled={running}>
         <ToolSettings toolId={toolId} options={options} onChange={onOptionsChange} stampSource={path ? { path, name: baseName(path), password: documentPassword } : null} />

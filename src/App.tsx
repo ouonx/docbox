@@ -19,7 +19,9 @@ import { DocShell, type DocMode } from "./shell/DocShell";
 import { ConvertPanel, type DocConversionRecord } from "./shell/ConvertPanel";
 import { DEFAULT_STAMP, type StampOptions } from "./stamp/StampSettings";
 import { commandResult, engineSuffix, PER_FILE, runPerFileTool, TO_PDF_TOOLS, type CommandResult, type CompressLevel, type ConvertResult, type ToolOptions } from "./tools/perFile";
-import type { HistoryEntry, Job, JobStatus } from "./tools/jobs";
+import type { HistoryEntry, Job } from "./tools/jobs";
+import { Layer } from "./components/Layer";
+import { PREVIEW_TEXT } from "./text/dialogs";
 import { ToolHead, ToolPage } from "./tools/ToolPage";
 import { AboutPage } from "./pages/AboutPage";
 import { HistoryPage } from "./pages/HistoryPage";
@@ -78,15 +80,6 @@ function readRecent(): RecentFile[] {
   try { const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(list) ? list.filter((item) => item && typeof item.path === "string").slice(0, MAX_RECENT) : []; } catch { return []; }
 }
 const IS_TAURI = "__TAURI_INTERNALS__" in window;
-const STATUS_LABEL: Record<JobStatus, string> = {
-  waiting: "等待中",
-  running: "处理中",
-  paused: "已暂停",
-  completed: "已完成",
-  failed: "失败",
-  cancelled: "已取消",
-  skipped: "已跳过",
-};
 
 function loadJobs(): Job[] {
   try {
@@ -211,8 +204,6 @@ export default function App() {
     const viewRef = useRef<ViewId>("home");
   const pageDropRef = useRef<HomeDrop | null>(null);
   const registerPageDrop = useCallback((drop: HomeDrop | null) => { pageDropRef.current = drop; }, []);
-  const dropHandlerRef = useRef<((paths: string[]) => void) | null>(null);
-  const registerDrop = useCallback((handler: ((paths: string[]) => void) | null) => { dropHandlerRef.current = handler; }, []);
   const [selectedId, setSelectedId] = useState<number | null>(INITIAL_JOBS[0]?.id ?? null);
   const [pagesPerFile, setPagesPerFile] = useState(1);
   const [imageDpi, setImageDpi] = useState(INITIAL_SETTINGS.imageDpi);
@@ -556,7 +547,6 @@ export default function App() {
         return;
       }
       if (page) { page.drop(paths, spot.x, spot.y); return; }
-      if (dropHandlerRef.current) { dropHandlerRef.current(paths); return; }
       addPaths(paths);
     }).then((unlisten) => { dispose = unlisten; });
     return () => dispose?.();
@@ -1039,7 +1029,7 @@ export default function App() {
             <DocShell active={readerPath} mode={docMode} onMode={changeDocMode} toolsRef={setDocToolsHost}
               status={readerPath && docMode !== "pages" && docStatus?.ready ? <><span>第 {docStatus.page} / {docStatus.pages} 页</span><span>{Math.round(docStatus.scale * 100)}%</span>{docMode === "edit" ? <span>改内容写入页面、标注写成标准注释 · 另存为新文件，原文件不变{docStatus.dirty ? " · 有未保存的修改" : ""}</span> : null}</> : <span>{readerPath ? fileName(readerPath) : null}</span>}>
               {docMode === "pages" && readerPath ? (
-                <div className="doc-pages"><PageManager key={`doc-pages-${readerPath}`} pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerDrop} initialPaths={[readerPath]} /></div>
+                <div className="doc-pages"><PageManager key={`doc-pages-${readerPath}`} pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerPageDrop} initialPaths={[readerPath]} /></div>
               ) : !readerPath ? (
                 <ReaderStart files={recentFiles} registerDrop={registerPageDrop} onOpen={openReader} onPick={() => void chooseReaderFile()} onClear={clearRecent} />
               ) : (
@@ -1050,7 +1040,7 @@ export default function App() {
                   }}
                   onAction={(action) => changeDocMode(action)} onBackToRead={() => void changeDocMode("read")} aside={({ password: documentPassword }) => <ConvertPanel path={readerPath} documentPassword={documentPassword} pages={docStatus?.pages} options={toolOptions} onOptionsChange={setToolOptions}
                     outputFolder={outputFolder} onChooseFolder={() => void selectOutputFolder()} onResetFolder={() => setOutputFolder("")} onHandOff={convertCurrentDoc} onRecord={recordDocConversion}
-                    onOpenResult={(path) => void openPath(path)} onRevealResult={(path) => IS_TAURI ? void invoke("reveal_path", { path }) : undefined} onOpenInDoc={openDoc} presentationReady={presentationReady} />} />
+                    onOpenResult={(path) => void openPath(path)} onRevealResult={(path) => IS_TAURI ? void invoke("reveal_path", { path }) : undefined} presentationReady={presentationReady} />} />
               )}
             </DocShell>
           ) : null}
@@ -1062,7 +1052,7 @@ export default function App() {
           {view in GROUP_COPY ? <ToolFolder group={view as HomeGroup} onGroup={setView} onSelect={selectTool} /> : null}
 
           {view === "workspace" && activeToolId === "organize-pdf" ? (
-            <div className="organize-page"><ToolHead tool={activeTool} /><PageManager key="page-manager" pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerDrop} initialPaths={activeInputJobs.filter((job) => isPdf(job.path) && job.status !== "completed").map((job) => job.path)} /></div>
+            <div className="organize-page"><ToolHead tool={activeTool} /><PageManager key="page-manager" pickPdfs={pickPdfs} save={saveComposed} registerDrop={registerPageDrop} initialPaths={activeInputJobs.filter((job) => isPdf(job.path) && job.status !== "completed").map((job) => job.path)} /></div>
           ) : view === "workspace" ? (
             <ToolPage key={activeToolId} tool={activeTool} jobs={activeToolJobs} selectedId={selectedId} options={toolOptions} onOptions={setToolOptions}
               engine={{ status: engineStatus, preferences: enginePreferences, onPreferences: setEnginePreferences, onOpenSettings: () => setView("settings") }}
@@ -1088,9 +1078,9 @@ export default function App() {
         </div>
       </main>
 
-      {previewOpen ? <div className="drawer-layer" onMouseDown={(event) => { if (event.currentTarget === event.target) setPreviewOpen(false); }}><aside className="preview-drawer" aria-label="文件预览"><header><div><span>结果预览</span><b>{selectedJob?.name ?? "未选择文件"}</b></div><button className="icon-button" onClick={() => setPreviewOpen(false)} aria-label="关闭预览">×</button></header><FilePreview path={selectedJob?.output ?? selectedJob?.path} onOpenInReader={openReader} /><section className="preview-meta"><span>状态</span><b>{selectedJob ? STATUS_LABEL[selectedJob.status] : "无"}</b><p>{selectedJob?.detail}</p><QualityNotices notices={selectedJob?.notices} /><small>{selectedJob?.output ?? selectedJob?.path}</small></section><footer>{selectedJob?.output ? <button className="button primary" onClick={() => openPath(selectedJob.output!)}>打开结果</button> : null}{selectedJob?.output ? <button className="button ghost" onClick={() => revealPath(selectedJob.output!)}>定位</button> : null}{outputFolder ? <button className="button ghost" onClick={() => openPath(outputFolder)}>打开文件夹</button> : null}</footer></aside></div> : null}
+      {previewOpen ? <Layer className="drawer-layer" onMouseDown={(event) => { if (event.currentTarget === event.target) setPreviewOpen(false); }}><aside className="preview-drawer" aria-label={PREVIEW_TEXT.label}><header><b>{selectedJob?.output ? fileName(selectedJob.output) : selectedJob?.name ?? PREVIEW_TEXT.none}</b><button className="icon-button" onClick={() => setPreviewOpen(false)} aria-label={PREVIEW_TEXT.close}><Icon name="close" /></button></header><FilePreview path={selectedJob?.output ?? selectedJob?.path} onOpenInReader={openReader} /><section className="preview-meta"><p>{selectedJob?.detail}</p><QualityNotices notices={selectedJob?.notices} /><small>{selectedJob?.output ?? selectedJob?.path}</small></section><footer>{selectedJob?.output ? <button className="button primary" onClick={() => openPath(selectedJob.output!)}>{PREVIEW_TEXT.open}</button> : null}{selectedJob?.output ? <button className="button ghost" onClick={() => revealPath(selectedJob.output!)}>{PREVIEW_TEXT.reveal}</button> : null}{outputFolder ? <button className="button ghost" onClick={() => openPath(outputFolder)}>{PREVIEW_TEXT.folder}</button> : null}</footer></aside></Layer> : null}
       {showQuickPicker ? <QuickStartPicker presentationReady={presentationReady || engineStatus === undefined} onClose={() => setShowQuickPicker(false)} onSelect={(id) => { setShowQuickPicker(false); selectTool(id); }} /> : null}
-      {toast ? <aside className={`result-toast ${toast.kind}`} role="status" aria-live="polite"><span className="toast-mark">{toast.kind === "success" ? "✓" : "!"}</span><div><b>{toast.title}</b><p>{toast.detail}</p><QualityNotices notices={toast.notices} compact /><small title={toast.path}>{toast.path}</small><div className="toast-actions"><button onClick={() => IS_TAURI ? invoke("reveal_path", { path: toast.path }) : undefined}>打开所在位置</button>{toast.kind === "success" ? <button onClick={() => openPath(toast.path)}>打开结果</button> : null}{toast.engineHelp ? <button onClick={() => { setToast(null); openEngineWizard("toast"); }}>安装转换引擎</button> : null}</div></div><button className="toast-close" onClick={() => setToast(null)} aria-label="关闭提示">×</button></aside> : null}
+      {toast ? <Layer className={`result-toast ${toast.kind}`} role="status" aria-live="polite">{toast.kind === "success" ? <svg className="tick fresh" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l4 4 7-8" pathLength="1" /></svg> : <Icon name="info" />}<div><b>{toast.title}</b><p>{toast.detail}</p><QualityNotices notices={toast.notices} compact /><small title={toast.path}>{toast.path}</small><div className="toast-actions"><button onClick={() => IS_TAURI ? invoke("reveal_path", { path: toast.path }) : undefined}>打开所在位置</button>{toast.kind === "success" ? <button onClick={() => openPath(toast.path)}>打开结果</button> : null}{toast.engineHelp ? <button onClick={() => { setToast(null); openEngineWizard("toast"); }}>安装转换引擎</button> : null}</div></div><button className="toast-close" onClick={() => setToast(null)} aria-label="关闭提示"><Icon name="close" size={16} /></button></Layer> : null}
       {batchPasswordDialog}
       <ConfirmHost />
       {showEngineWizard ? <InstallWizard status={engineStatus} preferences={enginePreferences} detect={() => detectEngines(true)} onClose={() => setShowEngineWizard(false)}
